@@ -363,18 +363,48 @@ updateAvatar=function(){
   const style=c.shoes.style||'Oxford',boot=style==='Chelsea boot',loafer=style==='Loafer';
   const sole=c.shoes.sole||'Leather',soleThickness=sole==='Rubber'?.105:sole==='Dainite'?.085:.055;
   const soleMaterial=material(sole==='Leather'?'#39291f':'#171514',.5);
+  // Layered outsole, welt and a distinct heel block create a recognisable dress-shoe profile.
   addBox(shoe,0,-.015,.11,boot?.22:.235,soleThickness,.46,soleMaterial,true);
+  addBox(shoe,0,-.045,-.105,.15,.085,.12,soleMaterial,true);
+  addBox(shoe,0,.012,.11,boot?.226:.241,.018,.445,material('#6b5542',.72),false);
   if(sole==='Dainite')for(let x=-.075;x<=.075;x+=.05)for(let z=-.04;z<=.28;z+=.08)addSphere(shoe,x,-.065,z,.012,.009,.012,soleMaterial);
-  addSphere(shoe,0,.055,.14,boot?.112:.12,.105,boot?.23:.25,shoeMat);
-  addSphere(shoe,0,.045,.285,.12,.075,.14,shoeMat);
-  addSphere(shoe,0,.035,-.055,.105,.07,.085,shoeMat);
-  if(style==='Monk strap'){addBox(shoe,.0,.105,.19,.19,.022,.035,buttonMat);addSphere(shoe,.075,.11,.19,.018,.018,.018,gold)}
-  if(style==='Oxford'||style==='Derby'){
-   line(shoe,[[-.055,.11,.16],[0,.12,.19],[.055,.11,.16]],stitch,.003);
-   for(let n=0;n<3;n++)addSphere(shoe,0,.12,.13+n*.035,.012,.01,.012,gold);
+  // Shaped heel counter, vamp and tapered toe box rather than three disconnected blobs.
+  addSphere(shoe,0,.052,.105,boot?.112:.118,.105,.19,shoeMat);
+  addSphere(shoe,0,.055,.265,.116,.072,.145,shoeMat);
+  addSphere(shoe,0,.042,-.045,.102,.068,.105,shoeMat);
+  const seamMat=material('#8d7761',.86);
+  if(style==='Monk strap'){
+   addBox(shoe,0,.108,.17,.19,.022,.045,shoeMat);
+   addBox(shoe,.075,.116,.17,.055,.018,.035,buttonMat);
+   addSphere(shoe,.092,.12,.17,.012,.012,.012,gold);
+   line(shoe,[[-.095,.09,.17],[0,.12,.19],[.095,.09,.17]],seamMat,.0025);
   }
-  if(loafer){addBox(shoe,0,.12,.16,.15,.025,.055,buttonMat)}
-  if(boot){addCylinder(shoe,0,.18,-.015,.095,.11,.24,shoeMat,28)}
+  if(style==='Oxford'||style==='Derby'){
+   // Facing, tongue, eyelets and crossed laces.
+   addBox(shoe,0,.125,.17,.105,.025,.14,shoeMat);
+   for(let n=0;n<4;n++){
+    const z=.115+n*.026,y=.137;
+    for(const side of [-1,1])addSphere(shoe,side*(.047-n*.003),y,z,.008,.006,.008,buttonMat);
+    line(shoe,[[-.047+n*.003,y+.004,z-.012],[.047-n*.003,y+.004,z+.012]],seamMat,.003);
+    line(shoe,[[.047-n*.003,y+.004,z-.012],[-.047+n*.003,y+.004,z+.012]],seamMat,.003);
+   }
+   // Toe-cap seam and fine brogue perforations.
+   line(shoe,[[-.105,.09,.245],[-.085,.12,.31],[0,.13,.33],[.085,.12,.31],[.105,.09,.245]],seamMat,.0028);
+   for(let side of [-1,1])for(let n=0;n<5;n++)addSphere(shoe,side*(.065+n*.006),.105,.255+n*.012,.004,.004,.004,buttonMat);
+  }
+  if(loafer){
+   // Penny strap and apron seam.
+   addBox(shoe,0,.125,.155,.19,.025,.045,shoeMat);
+   addBox(shoe,0,.14,.155,.075,.009,.018,buttonMat);
+   line(shoe,[[-.095,.09,.12],[-.08,.12,.23],[0,.13,.29],[.08,.12,.23],[.095,.09,.12]],seamMat,.003);
+  }
+  if(boot){
+   addCylinder(shoe,0,.19,-.015,.098,.11,.25,shoeMat,32);
+   for(const side of [-1,1]){
+    line(shoe,[[side*.09,.24,.005],[side*.09,.25,.11],[side*.085,.2,.2]],seamMat,.003);
+    addSphere(shoe,side*.1,.19,.015,.012,.025,.012,buttonMat);
+   }
+  }
  });
  // Finishing details: button material, breast pocket square and cuff monogram accent.
  const finish=c.finish||{};
