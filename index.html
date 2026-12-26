@@ -90,7 +90,7 @@ function openReview(){$('#modalText').textContent='Your look and fit profile are
 $('#walkBtn').onclick=()=>{state.walk=!state.walk;toast(state.walk?'Explore mode: use WASD to walk around':'Fitting mode: choose your next garment')};
 
 // CINEMATIC ATELIER — physically based materials, detailed architecture and a real GLB fitting model
-let updateAvatar=()=>{};
+let updateAvatar=()=>{},applyMeasurements=()=>{};
 const canvas=$('#world'),scene=new THREE.Scene();
 scene.background=new THREE.Color('#b9b0a2');scene.fog=new THREE.FogExp2('#b9b0a2',.012);
 const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,2.7,7);
@@ -216,7 +216,7 @@ for(const side of [-1,1]){
 }
 function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
 function colour(name){const map=Object.fromEntries(fabricPalette.map(([n,h])=>[n,h]));Object.assign(map,{'White poplin':'#f4f1e8','Black calf':'#211f1e','Dark brown':'#4c3025','Tan':'#a66c3e','Oxblood':'#542a2c','Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67'});return map[name]||'#172d43'}
-function applyMeasurements(){const m=state.measurements,heightFactor=THREE.MathUtils.clamp(m.height/178,.88,1.12),chestFactor=THREE.MathUtils.clamp(m.chest/100,.82,1.2),waistFactor=THREE.MathUtils.clamp(m.waist/84,.86,1.16),hipFactor=THREE.MathUtils.clamp(m.hips/100,.86,1.16),shoulderFactor=THREE.MathUtils.clamp(m.shoulder/46,.85,1.18),sleeveFactor=THREE.MathUtils.clamp(m.sleeve/63,.88,1.12),inseamFactor=THREE.MathUtils.clamp(m.inseam/82,.88,1.12);avatar.scale.set(.5*shoulderFactor,.5*heightFactor,.5*chestFactor);if(neckMesh){const neckFactor=THREE.MathUtils.clamp(m.neck/39,.88,1.12);neckMesh.scale.set(neckFactor,1,neckFactor)}arms.forEach(a=>a.scale.y=sleeveFactor);legs.forEach(a=>{a.scale.x*=1;a.scale.y=inseamFactor});if(jacket)jacket.scale.x=(state.choices.blazer.fit==='Slim'?.94:state.choices.blazer.fit==='Relaxed'?1.07:1)*chestFactor*waistFactor;if(trousers)trousers.scale.x=hipFactor;}
+applyMeasurements=function(){const m=state.measurements,heightFactor=THREE.MathUtils.clamp(m.height/178,.88,1.12),chestFactor=THREE.MathUtils.clamp(m.chest/100,.82,1.2),waistFactor=THREE.MathUtils.clamp(m.waist/84,.86,1.16),hipFactor=THREE.MathUtils.clamp(m.hips/100,.86,1.16),shoulderFactor=THREE.MathUtils.clamp(m.shoulder/46,.85,1.18),sleeveFactor=THREE.MathUtils.clamp(m.sleeve/63,.88,1.12),inseamFactor=THREE.MathUtils.clamp(m.inseam/82,.88,1.12);avatar.scale.set(.5*shoulderFactor,.5*heightFactor,.5*chestFactor);if(neckMesh){const neckFactor=THREE.MathUtils.clamp(m.neck/39,.88,1.12);neckMesh.scale.set(neckFactor,1,neckFactor)}arms.forEach(a=>a.scale.y=sleeveFactor);legs.forEach(a=>{a.scale.x*=1;a.scale.y=inseamFactor});if(jacket)jacket.scale.x=(state.choices.blazer.fit==='Slim'?.94:state.choices.blazer.fit==='Relaxed'?1.07:1)*chestFactor*waistFactor;if(trousers)trousers.scale.x=hipFactor;};
 updateAvatar=function(){
  const c=state.choices;
  blazerMat.color.set(colour(c.blazer.cloth));trouserMat.color.set(colour(c.trousers.cloth));shoeMat.color.set(colour(c.shoes.leather));shirtMat.color.set(colour(c.shirt.cloth));tieMat.color.set(colour(c.tie.cloth));
