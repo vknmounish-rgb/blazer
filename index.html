@@ -210,7 +210,7 @@ function colour(name){const map={'Midnight navy':'#172d43','Charcoal':'#3b4145',
 updateAvatar=function(){
  const c=state.choices;
  blazerMat.color.set(colour(c.blazer.cloth));trouserMat.color.set(colour(c.trousers.cloth));shoeMat.color.set(colour(c.shoes.leather));shirtMat.color.set(colour(c.shirt.cloth));tieMat.color.set(colour(c.tie.cloth));
- const line=(parent,pts,mat=gold,r=.006)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,pts.length*5),r,6,false),mat);mesh.castShadow=true;parent.add(mesh);return mesh};
+ const stitch=material('#a89d8b',.88);const line=(parent,pts,mat=stitch,r=.006)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,pts.length*5),r,6,false),mat);mesh.castShadow=true;parent.add(mesh);return mesh};
  const panel=(parent,pts,mat,z=.38)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);sh.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat);mesh.position.z=z;mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;parent.add(mesh);return mesh};
  const clothPattern=c.blazer.pattern||'Plain';
  clearGroup(jacket);jacket.scale.x=c.blazer.fit==='Slim'?.94:c.blazer.fit==='Relaxed'?1.07:1;
@@ -231,18 +231,18 @@ updateAvatar=function(){
    panel(jacket,[[.32,2.79],[.43,2.91],[.23,2.94],[.11,2.98]],blazerMat,.512);
   }
  }
- line(jacket,[[-.31,2.79,.517],[-.19,2.51,.517],[-.055,2.68,.517],[-.01,2.88,.517]],gold,.004);
- line(jacket,[[.31,2.79,.517],[.19,2.51,.517],[.055,2.68,.517],[.01,2.88,.517]],gold,.004);
+ line(jacket,[[-.31,2.79,.517],[-.19,2.51,.517],[-.055,2.68,.517],[-.01,2.88,.517]],stitch,.004);
+ line(jacket,[[.31,2.79,.517],[.19,2.51,.517],[.055,2.68,.517],[.01,2.88,.517]],stitch,.004);
  // Chest welt, lower pocket flaps and hand-finished seams.
- panel(jacket,[[-.37,2.46],[-.2,2.46],[-.2,2.42],[-.37,2.42]],walnut,.414);
+ panel(jacket,[[-.37,2.46],[-.2,2.46],[-.2,2.42],[-.37,2.42]],blazerMat,.505);
  for(const side of [-1,1]){
   const x=side*.27;
   if(c.blazer.pockets==='Patch pockets')panel(jacket,[[x-.11,2.27],[x+.11,2.27],[x+.1,2.08],[x-.1,2.08]],blazerMat,.505);
-  else if(c.blazer.pockets!=='Jetted pockets'){panel(jacket,[[x-.105,2.22],[x+.105,2.22],[x+.095,2.13],[x-.095,2.13]],blazerMat,.505);line(jacket,[[x-.1,2.22,.523],[x+.1,2.22,.523]],gold,.003)}
-  else line(jacket,[[x-.1,2.2,.523],[x+.1,2.2,.523]],gold,.003);
+  else if(c.blazer.pockets!=='Jetted pockets'){panel(jacket,[[x-.105,2.22],[x+.105,2.22],[x+.095,2.13],[x-.095,2.13]],blazerMat,.505);line(jacket,[[x-.1,2.22,.523],[x+.1,2.22,.523]],stitch,.003)}
+  else line(jacket,[[x-.1,2.2,.523],[x+.1,2.2,.523]],stitch,.003);
  }
  const vent=c.blazer.vent||'Single vent';
- if(vent!=='No vent'){const zs=-.405;if(vent==='Double vent'){line(jacket,[[-.22,1.92,zs],[-.22,2.24,zs]],gold,.003);line(jacket,[[.22,1.92,zs],[.22,2.24,zs]],gold,.003)}else line(jacket,[[0,1.92,zs],[0,2.28,zs]],gold,.003)}
+ if(vent!=='No vent'){const zs=-.405;if(vent==='Double vent'){line(jacket,[[-.22,1.92,zs],[-.22,2.24,zs]],stitch,.003);line(jacket,[[.22,1.92,zs],[.22,2.24,zs]],stitch,.003)}else line(jacket,[[0,1.92,zs],[0,2.28,zs]],stitch,.003)}
  const doubleBreasted=c.blazer.style==='Double breasted';
  const buttonYs=doubleBreasted?[2.57,2.34,2.11]:c.blazer.style==='One button'?[2.34]:[2.48,2.22];
  for(const y of buttonYs){
@@ -253,22 +253,22 @@ updateAvatar=function(){
  if(clothPattern==='Pinstripe'||clothPattern==='Windowpane'){
   const patternMat=new THREE.MeshStandardMaterial({color:'#c6c0b3',roughness:.86,transparent:true,opacity:.28});
   for(let x=-.32;x<=.32;x+=clothPattern==='Pinstripe'?.055:.16){
-   line(jacket,[[x,1.98,.418],[x,2.82,.418]],patternMat,.0025);
+   line(jacket,[[x,1.98,.52],[x,2.82,.52]],patternMat,.0025);
   }
-  if(clothPattern==='Windowpane')for(let y=2.08;y<=2.76;y+=.2)line(jacket,[[-.37,y,.419],[.37,y,.419]],patternMat,.0025);
+  if(clothPattern==='Windowpane')for(let y=2.08;y<=2.76;y+=.2)line(jacket,[[-.37,y,.521],[.37,y,.521]],patternMat,.0025);
  }
  // Shirt front, placket, collar points and tie bar.
  clearGroup(shirt);
  addSphere(shirt,0,2.48,.315,.205,.48,.09,shirtMat);
  panel(shirt,[[-.072,2.82],[.072,2.82],[.072,2.12],[-.072,2.12]],shirtMat,.49);
- line(shirt,[[0,2.13,.515],[0,2.78,.515]],gold,.003);
+ line(shirt,[[0,2.13,.515],[0,2.78,.515]],stitch,.003);
  const collarStyle=c.shirt.collar||'Spread';
  const collarWidth=collarStyle==='Cutaway'?.19:collarStyle==='Point'?.105:.15;
  panel(shirt,[[-.12,3.0],[-collarWidth,2.9],[-.04,2.78],[0,2.91]],shirtMat,.515);
  panel(shirt,[[.12,3.0],[collarWidth,2.9],[.04,2.78],[0,2.91]],shirtMat,.515);
  if(collarStyle==='Button down'){addSphere(shirt,-.12,2.91,.525,.018,.018,.012,buttonMat);addSphere(shirt,.12,2.91,.525,.018,.018,.012,buttonMat)}
  // Shirt cuffs peek out below each moving jacket sleeve.
- cuffDisplays.forEach((cuff,i)=>{clearGroup(cuff);addCylinder(cuff,0,0,0,.091,.095,.075,shirtMat,24);addCylinder(cuff,0,-.043,0,.093,.093,.018,gold,24);if(c.shirt.cuff==='Double cuff')addSphere(cuff,0,-.005,.095,.022,.022,.012,buttonMat);else addSphere(cuff,0,-.005,.095,.012,.012,.009,buttonMat);});
+ cuffDisplays.forEach((cuff,i)=>{clearGroup(cuff);addCylinder(cuff,0,0,0,.091,.095,.075,shirtMat,24);addCylinder(cuff,0,-.043,0,.093,.093,.018,stitch,24);if(c.shirt.cuff==='Double cuff')addSphere(cuff,0,-.005,.095,.022,.022,.012,buttonMat);else addSphere(cuff,0,-.005,.095,.012,.012,.009,buttonMat);});
  // Tie shape is a proper tapered blade or bow, with selectable width.
  clearGroup(tie);
  if(c.tie.style!=='No tie'){
@@ -279,7 +279,7 @@ updateAvatar=function(){
    panel(tie,[[-.045,2.94],[.045,2.94],[width/2,2.1],[-width/2,2.1]],tieMat,.535);
    panel(tie,[[-.06,2.97],[.06,2.97],[.04,2.86],[-.04,2.86]],tieMat,.54);
    if(c.tie.pattern==='Repp stripe'){
-    for(let y=2.28;y<2.82;y+=.16)line(tie,[[-.03,y,.543],[.03,y+.045,.543]],gold,.004);
+    for(let y=2.28;y<2.82;y+=.16)line(tie,[[-.03,y,.543],[.03,y+.045,.543]],stitch,.004);
    }else if(c.tie.pattern==='Micro dot'||c.tie.pattern==='Paisley'){
     for(let y=2.28;y<2.84;y+=.12)for(let x=-.025;x<=.025;x+=.05)addSphere(tie,x,y,.548,c.tie.pattern==='Paisley'?.012:.008,c.tie.pattern==='Paisley'?.018:.008,.006,gold);
    }
@@ -289,8 +289,8 @@ updateAvatar=function(){
  clearGroup(trousers);
  const rise=c.trousers.waist||'Mid rise',waistY=rise==='High rise'?1.91:rise==='Low rise'?1.72:1.82;
  addCylinder(trousers,0,waistY,0,.355,.355,.13,trouserMat,40);
- line(trousers,[[0,waistY+.04,.35],[0,waistY-.17,.355]],gold,.003);
- if(c.trousers.pleats==='Single pleat'||c.trousers.pleats==='Double pleat'){for(const side of (c.trousers.pleats==='Double pleat'?[-1,1]:[1]))line(trousers,[[side*.1,waistY-.02,.34],[side*.12,1.53,.29]],gold,.003)}
+ line(trousers,[[0,waistY+.04,.35],[0,waistY-.17,.355]],stitch,.003);
+ if(c.trousers.pleats==='Single pleat'||c.trousers.pleats==='Double pleat'){for(const side of (c.trousers.pleats==='Double pleat'?[-1,1]:[1]))line(trousers,[[side*.1,waistY-.02,.34],[side*.12,1.53,.29]],stitch,.003)}
  if(c.trousers.hem==='Turn-up cuff')for(const side of [-1,1])addCylinder(trousers,side*.22,.17,0,.145,.145,.08,trouserMat,28);
  const fit=c.trousers.cut||'Slim tailored',fitScale=fit==='Wide leg'?1.2:fit==='Straight'?1.08:fit==='Tapered'?.88:.96;
  legs.forEach((leg,i)=>{leg.scale.x=fitScale;knees[i].scale.x=fit==='Wide leg'?1.12:fit==='Straight'?1.04:fit==='Tapered'?.88:.94});
@@ -307,7 +307,7 @@ updateAvatar=function(){
   addSphere(shoe,0,.035,-.055,.105,.07,.085,shoeMat);
   if(style==='Monk strap'){addBox(shoe,.0,.105,.19,.19,.022,.035,buttonMat);addSphere(shoe,.075,.11,.19,.018,.018,.018,gold)}
   if(style==='Oxford'||style==='Derby'){
-   line(shoe,[[-.055,.11,.16],[0,.12,.19],[.055,.11,.16]],gold,.003);
+   line(shoe,[[-.055,.11,.16],[0,.12,.19],[.055,.11,.16]],stitch,.003);
    for(let n=0;n<3;n++)addSphere(shoe,0,.12,.13+n*.035,.012,.01,.012,gold);
   }
   if(loafer){addBox(shoe,0,.12,.16,.15,.025,.055,buttonMat)}
@@ -318,8 +318,13 @@ updateAvatar=function(){
  buttonMat.color.set(finish.button==='Brass'?'#b08a4b':finish.button==='Mother of pearl'?'#ddd8cb':finish.button==='Black corozo'?'#242424':'#473a2d');
  clearGroup(details);
  for(const y of buttonYs)for(const x of (doubleBreasted?[-.13,.13]:[.145]))addSphere(details,x,y,.447,.024,.024,.009,buttonMat);
- if(finish.pocket!=='None'){panel(details,[[-.34,2.48],[-.22,2.48],[-.23,2.55],[-.31,2.58]],shirtMat,.438)}
- for(const side of [-1,1]){line(details,[[side*.39,2.3,.22],[side*.39,2.18,.22]],gold,.003)}
+ if(finish.pocket!=='None'){
+  const pocketColour=finish.pocket==='Burgundy silk'?'#713342':finish.pocket==='Navy edge'?'#243b57':'#f2eee4';
+  const pocketMat=material(pocketColour,.72);
+  panel(details,[[-.34,2.48],[-.22,2.48],[-.23,2.55],[-.31,2.58]],pocketMat,.55);
+ }
+ if(finish.monogram==='Cuff initials')cuffDisplays.forEach(cuff=>{line(cuff,[[-.025,.015,.098],[0,.045,.098],[.025,.015,.098]],buttonMat,.004);line(cuff,[[0,.045,.098],[0,-.01,.098]],buttonMat,.003)});
+ for(const side of [-1,1]){line(details,[[side*.39,2.3,.22],[side*.39,2.18,.22]],stitch,.003)}
 };
 updateAvatar();
 
