@@ -55,7 +55,6 @@ h1{font:600 29px/1.08 'Playfair Display';margin:10px 0 10px;letter-spacing:-.5px
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 const $=s=>document.querySelector(s);
 const state={step:0,bag:[],walk:false,choices:{
@@ -162,7 +161,11 @@ const table=addGroup(scene,-4.6,0,4.5);addBox(table,0,.82,0,2.5,.16,1.25,walnut)
 for(let i=0;i<4;i++){let folded=addBox(table,-.72+i*.48,.96,0,.42,.12,.7,material(['#26394c','#45494b','#7b343f','#e5ded1'][i],.9));folded.rotation.y=.05*i}
 stands.push({group:table,title:'FINISHING',x:-4.6,z:4.5});
 // Shoe cabinet
-const shoeCab=addGroup(scene,4.6,0,4.5);addBox(shoeCab,0,.7,0,2.5,1.4,.8,walnut);for(let y of [.3,.72,1.14]){addBox(shoeCab,0,y,.42,2.35,.035,.04,gold);for(let i=0;i<3;i++){let sh=addSphere(shoeCab,-.72+i*.72,y+.16,.08,.22,.1,.42,material(i%2?'#56392b':'#202326',.24,.05));sh.rotation.y=-.15}}stands.push({group:shoeCab,title:'SHOES',x:4.6,z:4.5});
+const shoeCab=addGroup(scene,0,0,4.5);addBox(shoeCab,0,.7,0,2.5,1.4,.8,walnut);for(let y of [.3,.72,1.14]){addBox(shoeCab,0,y,.42,2.35,.035,.04,gold);for(let i=0;i<3;i++){let sh=addSphere(shoeCab,-.72+i*.72,y+.16,.08,.22,.1,.42,material(i%2?'#56392b':'#202326',.24,.05));sh.rotation.y=-.15}}stands.push({group:shoeCab,title:'SHOES',x:0,z:4.5});
+// Dedicated tie gallery directly ahead of the fitting platform.
+const tieGallery=addGroup(scene,0,0,-5.35);addBox(tieGallery,0,1.05,0,3.1,2.1,.72,walnut);addBox(tieGallery,0,2.12,0,3.2,.07,.8,gold);
+for(let i=0;i<9;i++){const x=-1.25+i*.31;addCylinder(tieGallery,x,1.28,.4,.018,.018,.95,gold,12);const tieShape=addBox(tieGallery,x,1.28,.43,.105,.88,.035,material(['#713342','#243b57','#345343','#b69a67'][i%4],.38));tieShape.rotation.z=(i-4)*.012;addSphere(tieGallery,x,1.75,.44,.07,.08,.035,gold)}
+stands.push({group:tieGallery,title:'TIES',x:0,z:-5.35});
 // Lounge seating, buttoned leather sofa
 const sofa=addGroup(scene,-5.2,0,-5.2);addBox(sofa,0,.55,0,3,.32,1.05,leather);addBox(sofa,0,1.02,-.42,3,.9,.22,leather);for(let x of [-1.48,1.48]){addBox(sofa,x,.78,0,.22,.72,1.05,leather);for(let y of [.85,1.05])addSphere(sofa,x*.92,y,.13,.07,.07,.07,gold)}for(let x of [-.95,-.32,.32,.95]){addBox(sofa,x,.77,.02,.58,.08,.78,material('#674638',.34),false);for(let z of [-.25,0,.25])addSphere(sofa,x,.84,z,.025,.025,.025,gold)}
 // Ottoman and side tables
@@ -172,16 +175,7 @@ const side=addGroup(scene,-7,0,-4.3);addCylinder(side,0,.55,0,.55,.55,.12,walnut
 for(let x of [-7,7]){const p=addGroup(scene,x,0,5.8);addCylinder(p,0,.42,0,.42,.34,.82,material('#9a8771',.36));for(let i=0;i<9;i++){let leaf=addSphere(p,Math.sin(i*2)*.28,1.3+Math.cos(i)*.22,Math.cos(i*2)*.24,.1,.48,.12,material('#435c49',.8));leaf.rotation.z=Math.sin(i)*.5}}
 // Full-height mirror with brass frame
 const mirror=addGroup(scene,7.15,0,-3.2);addBox(mirror,0,2.2,0,1.3,4.3,.12,gold);addBox(mirror,0,2.2,.08,1.17,4.12,.035,new THREE.MeshPhysicalMaterial({color:'#b5c2c3',metalness:.92,roughness:.08,clearcoat:1}));
-// Fitting model: free CC0 GLB; local procedural tailoring figure remains the controllable player.
-const loader=new GLTFLoader();loader.load('https://mint.gg/free-3d-models/download/man-in-business-suit.glb',gltf=>{
- const model=gltf.scene;const box3=new THREE.Box3().setFromObject(model);const size=box3.getSize(new THREE.Vector3());const scale=1.82/size.y;model.scale.setScalar(scale);const center=box3.getCenter(new THREE.Vector3());model.position.set(-center.x*scale,-box3.min.y*scale,-center.z*scale);
- model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.48,o.material.roughness??.7)}}});
- // Use the textured, near-life-size human as the fitting figure; retain the procedural figure as a safe fallback.
- if(window.__atelierPlayerGroup){window.__atelierPlayerGroup.add(model);if(window.__atelierProceduralBody)window.__atelierProceduralBody.visible=false;}
- else window.__atelierLoadedModel=model;
- window.__atelierModelLoaded=true;
-},undefined,err=>{console.warn('Optional CC0 fitting model could not load; procedural fitting figure remains active.',err)});
-
+// The player is built locally from articulated Three.js joints; no fragile third-party character download is required.
 // Controllable tailor mannequin, built with smoother sculpted volumes and fabric surface detail.
 const avatar=addGroup(scene,0,0,2.7),body=addGroup(avatar);window.__atelierPlayerGroup=avatar;window.__atelierProceduralBody=body;if(window.__atelierLoadedModel){avatar.add(window.__atelierLoadedModel);body.visible=false;}const skin=material('#b98261',.62),hair=material('#282321',.8),shirtMat=material('#eee8dc',.8,0,{map:linen}),blazerMat=material('#172d43',.88,0,{map:wool}),trouserMat=material('#172d43',.9,0,{map:wool}),shoeMat=material('#211e1c',.24,.08),tieMat=material('#713342',.42,0,{map:velvet}),buttonMat=gold;
 function capsule(parent,a,b,r1,r2,m){const d=new THREE.Vector3().subVectors(b,a),mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),24,1),m);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
@@ -191,13 +185,28 @@ addCylinder(body,0,3.12,0,.115,.12,.24,skin);
 addSphere(body,0,3.48,0,.265,.34,.245,skin);addSphere(body,0,3.72,-.015,.275,.16,.25,hair);
 addSphere(body,-.27,3.47,0,.052,.095,.07,skin);addSphere(body,.27,3.47,0,.052,.095,.07,skin);
 addSphere(body,-.1,3.51,.225,.023,.022,.014,hair);addSphere(body,.1,3.51,.225,.023,.022,.014,hair);addSphere(body,0,3.4,.245,.035,.02,.025,skin);
-const arms=[],legs=[],jacket=new THREE.Group();body.add(jacket);const trousers=new THREE.Group();body.add(trousers);const shirt=new THREE.Group();body.add(shirt);const tie=new THREE.Group();body.add(tie);const details=new THREE.Group();body.add(details);
-for(let s of [-1,1]){const arm=addGroup(body,s*.47,2.82,0);capsule(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.14,-.76,.01),.135,.105,skin);addSphere(arm,s*.14,-.83,.025,.105,.13,.09,skin);arms.push(arm);const leg=addGroup(body,s*.22,1.72,0);capsule(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-1.22,.03),.16,.125,skin);addSphere(leg,0,-1.23,.12,.14,.11,.26,shoeMat);legs.push(leg)}
+const arms=[],armElbows=[],legs=[],knees=[],jacket=new THREE.Group();body.add(jacket);const trousers=new THREE.Group();body.add(trousers);const shirt=new THREE.Group();body.add(shirt);const tie=new THREE.Group();body.add(tie);const details=new THREE.Group();body.add(details);
+for(const side of [-1,1]){
+ const shoulder=addGroup(body,side*.47,2.82,0);
+ capsule(shoulder,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.08,-.43,0),.145,.125,skin);
+ const upperSleeve=capsule(shoulder,new THREE.Vector3(0,0,.012),new THREE.Vector3(side*.08,-.43,.012),.153,.132,blazerMat);
+ const elbow=addGroup(shoulder,side*.08,-.43,0);
+ capsule(elbow,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.035,-.43,.025),.112,.082,skin);
+ const lowerSleeve=capsule(elbow,new THREE.Vector3(0,0,.025),new THREE.Vector3(side*.035,-.43,.025),.119,.09,blazerMat);
+ addSphere(elbow,side*.035,-.49,.045,.09,.12,.085,skin);
+ shoulder.userData.sleeve=upperSleeve;elbow.userData.sleeve=lowerSleeve;
+ arms.push(shoulder);armElbows.push(elbow);
+ const hip=addGroup(body,side*.22,1.72,0);
+ capsule(hip,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.78,.015),.17,.135,trouserMat);
+ const knee=addGroup(hip,0,-.78,.015);
+ capsule(knee,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.78,.035),.132,.105,trouserMat);
+ addSphere(knee,0,-.78,.16,.13,.105,.27,shoeMat);
+ legs.push(hip);knees.push(knee);
+}
 function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
 function colour(name){const map={'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42','Burgundy':'#642f3c','White poplin':'#f4f1e8','Sky blue':'#a8c3d2','Ivory':'#e8dfc9','Pale pink':'#e2c8c5','Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Black calf':'#211f1e','Dark brown':'#4c3025','Tan':'#a66c3e','Oxblood':'#542a2c'};return map[name]||'#172d43'}
 updateAvatar=function(){const c=state.choices;blazerMat.color.set(colour(c.blazer.cloth));trouserMat.color.set(colour(c.trousers.cloth));shoeMat.color.set(colour(c.shoes.leather));shirtMat.color.set(colour(c.shirt.cloth));tieMat.color.set(colour(c.tie.cloth));
  clearGroup(jacket);lathe(jacket,[[.28,1.85],[.34,1.98],[.4,2.22],[.45,2.56],[.52,2.79],[.45,2.93],[.24,3.0]],blazerMat);
- for(let s of [-1,1]){let arm=addGroup(jacket,s*.47,2.83,0);capsule(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.14,-.76,.015),.15,.11,blazerMat);addCylinder(arm,s*.14,-.72,.01,.113,.112,.11,shirtMat)}
  // structured lapels with raised piping
  for(let s of [-1,1]){const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(.2,.58);shape.lineTo(.1,.82);shape.lineTo(-.07,.45);shape.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),blazerMat);mesh.position.set(s*.035,2.83,.36);mesh.scale.x=s;mesh.castShadow=true;jacket.add(mesh);const edge=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(s*.04,2.84,.375),new THREE.Vector3(s*.14,3.1,.375),new THREE.Vector3(s*.2,3.38,.375)]),16,.008,6,false),gold);jacket.add(edge)}
  clearGroup(trousers);for(let s of [-1,1]){lathe(trousers,[[.12,.12],[.13,.5],[.15,1.0],[.17,1.78]],trouserMat,s*.22,0,0);addSphere(trousers,s*.22,.1,.13,.14,.11,.27,shoeMat)}
@@ -213,13 +222,28 @@ stands.push({title:'BLAZERS',x:5.1,z:-1.4},{title:'TROUSERS',x:-5.1,z:-1.4},{tit
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let yaw=0,drag=false,lastX=0;canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
 function interact(){const nearest=stands.map(s=>({...s,d:Math.hypot(avatar.position.x-s.x,avatar.position.z-s.z)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.5){const map={BLAZERS:0,TROUSERS:1,SHOES:2,TIES:4,BUTTONS:5,FINISHING:5};state.step=map[nearest.title]??state.step;renderOptions();renderSteps();toast('Browsing '+nearest.title.toLowerCase())}else toast('Walk closer to a display to browse')}
-let clock=new THREE.Clock(),walkTime=0;
+let clock=new THREE.Clock(),walkTime=0,walkBlend=0;const velocity=new THREE.Vector3(),desiredVelocity=new THREE.Vector3();
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const speed=keys.shift?4.2:2.25;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);let moving=false;
- if(keys.w||keys.arrowup){avatar.position.addScaledVector(forward,-speed*dt);moving=true}if(keys.s||keys.arrowdown){avatar.position.addScaledVector(forward,speed*dt);moving=true}if(keys.a||keys.arrowleft){avatar.position.addScaledVector(right,-speed*dt);moving=true}if(keys.d||keys.arrowright){avatar.position.addScaledVector(right,speed*dt);moving=true}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const speed=keys.shift?3.35:1.8;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);desiredVelocity.set(0,0,0);
+ if(keys.w||keys.arrowup)desiredVelocity.addScaledVector(forward,-1);
+ if(keys.s||keys.arrowdown)desiredVelocity.add(forward);
+ if(keys.a||keys.arrowleft)desiredVelocity.addScaledVector(right,-1);
+ if(keys.d||keys.arrowright)desiredVelocity.add(right);
+ if(desiredVelocity.lengthSq()>1)desiredVelocity.normalize();
+ desiredVelocity.multiplyScalar(speed);
+ velocity.lerp(desiredVelocity,1-Math.exp(-(desiredVelocity.lengthSq()>0?9:12)*dt));
+ avatar.position.addScaledVector(velocity,dt);
  avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-6.4,6.4);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-6.2,6.6);
- if(moving){avatar.rotation.y=yaw;walkTime+=dt*speed*2;arms.forEach((a,i)=>a.rotation.x=Math.sin(walkTime+(i?Math.PI:0))*.36);legs.forEach((a,i)=>a.rotation.x=Math.sin(walkTime+(i?Math.PI:0))*.42)}else{arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt));legs.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt))}
- const target=new THREE.Vector3(avatar.position.x,2.15,avatar.position.z);const desired=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*4.8,3.05,avatar.position.z+Math.cos(yaw)*4.8);camera.position.lerp(desired,1-Math.exp(-5*dt));camera.lookAt(target);
+ const actualSpeed=velocity.length(),moving=actualSpeed>.12;walkBlend=THREE.MathUtils.damp(walkBlend,moving?Math.min(1,actualSpeed/2.0):0,10,dt);
+ if(moving){avatar.rotation.y=THREE.MathUtils.dampAngle(avatar.rotation.y,yaw,10,dt);walkTime+=dt*(5.2+actualSpeed*1.6)}
+ const stride=Math.sin(walkTime),opposite=Math.sin(walkTime+Math.PI);
+ arms.forEach((a,i)=>{const phase=i?opposite:stride;a.rotation.x=THREE.MathUtils.damp(a.rotation.x,phase*.48*walkBlend,13,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i?1:-1)*.035*walkBlend,10,dt)});
+ armElbows.forEach((a,i)=>{const phase=i?opposite:stride;a.rotation.x=THREE.MathUtils.damp(a.rotation.x,-.12+Math.max(0,phase)*.34*walkBlend,12,dt)});
+ legs.forEach((a,i)=>{const phase=i?opposite:stride;a.rotation.x=THREE.MathUtils.damp(a.rotation.x,phase*.62*walkBlend,12,dt)});
+ knees.forEach((a,i)=>{const phase=i?opposite:stride;const bend=Math.max(0,Math.sin(walkTime+(i?Math.PI:0)+.7))*.72*walkBlend;a.rotation.x=THREE.MathUtils.damp(a.rotation.x,bend,12,dt)});
+ body.position.y=Math.sin(walkTime*2)*.035*walkBlend+Math.sin(clock.elapsedTime*1.6)*.012;
+ body.rotation.z=THREE.MathUtils.damp(body.rotation.z,Math.sin(walkTime)*.025*walkBlend,8,dt);
+ const target=new THREE.Vector3(avatar.position.x,2.15+body.position.y,avatar.position.z);const desired=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*4.8,3.05,avatar.position.z+Math.cos(yaw)*4.8);camera.position.lerp(desired,1-Math.exp(-4.2*dt));camera.lookAt(target);
  renderer.render(scene,camera)}
 animate();
 }
