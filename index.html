@@ -32,7 +32,7 @@ h1{font:600 29px/1.08 'Playfair Display';margin:10px 0 10px;letter-spacing:-.5px
 .toast{position:absolute;left:50%;bottom:62px;transform:translate(-50%,15px);opacity:0;background:#172d3a;color:white;padding:12px 18px;font-size:10px;letter-spacing:.5px;transition:.25s;pointer-events:none;z-index:8}.toast.show{opacity:1;transform:translate(-50%,0)}
 .modal{position:absolute;inset:0;background:#14222d80;display:none;place-items:center;z-index:10}.modal.open{display:grid}.modalbox{width:min(430px,90%);background:var(--paper);padding:30px;box-shadow:var(--shadow)}.modalbox h2{font:600 26px 'Playfair Display';margin:8px 0}.modalbox p{font-size:11px;color:#7a858a;line-height:1.7}.modalactions{display:flex;gap:9px}.modalactions button{flex:1}
 @media(max-width:1100px){main{grid-template-columns:270px 1fr}.rightpanel{display:none}}@media(max-width:720px){#app{grid-template-rows:60px 1fr}header{padding:0 14px}.topnav,.visit{display:none}main{grid-template-columns:1fr;grid-template-rows:1fr}.leftpanel,.rightpanel{display:none}.scene{grid-row:1}.scene-top{top:10px}.scene-hint{display:none}.controls{font-size:8px;bottom:12px}.brandname{font-size:16px}}
-</style>
+.render-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px;background:radial-gradient(ellipse at 50% 38%,#f5e8d0 0%,#d6c8b3 48%,#a99a87 100%);color:#26313a;z-index:2}.fallback-kicker{font-size:10px;letter-spacing:3px;color:#896d43}.fallback-title{font:600 28px 'Playfair Display',serif;margin-top:12px}.render-fallback p{max-width:360px;font-size:12px;line-height:1.7;color:#59636a}.fallback-figure{font-size:70px;color:#b08b54;margin-top:12px}</style>
 </head>
 <body>
 <div id="app">
@@ -87,10 +87,13 @@ function openReview(){$('#modalText').textContent='Your outfit is currently esti
 $('#walkBtn').onclick=()=>{state.walk=!state.walk;toast(state.walk?'Explore mode: use WASD to walk around':'Fitting mode: choose your next garment')};
 
 // CINEMATIC ATELIER — physically based materials, detailed architecture and a real GLB fitting model
+let updateAvatar=()=>{};
 const canvas=$('#world'),scene=new THREE.Scene();
 scene.background=new THREE.Color('#b9b0a2');scene.fog=new THREE.FogExp2('#b9b0a2',.012);
 const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,2.7,7);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+let renderer=null;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});}catch(webglError){console.warn('WebGL is unavailable in this browser; keeping the configurator usable.',webglError);const fallback=document.createElement('div');fallback.className='render-fallback';fallback.innerHTML='<div class="fallback-kicker">ATELIER · FITTING SALON</div><div class="fallback-title">3D preview unavailable</div><p>This browser could not create a WebGL graphics context. Open the shop in an up-to-date Chrome or Edge browser with hardware acceleration enabled.</p><div class="fallback-figure">✦</div>';canvas.parentElement.appendChild(fallback);}
+if(renderer){
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 // Three.js r160 uses physically correct lighting by default.
@@ -188,7 +191,7 @@ const arms=[],legs=[],jacket=new THREE.Group();body.add(jacket);const trousers=n
 for(let s of [-1,1]){const arm=addGroup(body,s*.47,2.82,0);capsule(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.14,-.76,.01),.135,.105,skin);addSphere(arm,s*.14,-.83,.025,.105,.13,.09,skin);arms.push(arm);const leg=addGroup(body,s*.22,1.72,0);capsule(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-1.22,.03),.16,.125,skin);addSphere(leg,0,-1.23,.12,.14,.11,.26,shoeMat);legs.push(leg)}
 function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
 function colour(name){const map={'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42','Burgundy':'#642f3c','White poplin':'#f4f1e8','Sky blue':'#a8c3d2','Ivory':'#e8dfc9','Pale pink':'#e2c8c5','Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Black calf':'#211f1e','Dark brown':'#4c3025','Tan':'#a66c3e','Oxblood':'#542a2c'};return map[name]||'#172d43'}
-function updateAvatar(){const c=state.choices;blazerMat.color.set(colour(c.blazer.cloth));trouserMat.color.set(colour(c.trousers.cloth));shoeMat.color.set(colour(c.shoes.leather));shirtMat.color.set(colour(c.shirt.cloth));tieMat.color.set(colour(c.tie.cloth));
+updateAvatar=function(){const c=state.choices;blazerMat.color.set(colour(c.blazer.cloth));trouserMat.color.set(colour(c.trousers.cloth));shoeMat.color.set(colour(c.shoes.leather));shirtMat.color.set(colour(c.shirt.cloth));tieMat.color.set(colour(c.tie.cloth));
  clearGroup(jacket);lathe(jacket,[[.28,1.85],[.34,1.98],[.4,2.22],[.45,2.56],[.52,2.79],[.45,2.93],[.24,3.0]],blazerMat);
  for(let s of [-1,1]){let arm=addGroup(jacket,s*.47,2.83,0);capsule(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.14,-.76,.015),.15,.11,blazerMat);addCylinder(arm,s*.14,-.72,.01,.113,.112,.11,shirtMat)}
  // structured lapels with raised piping
@@ -198,6 +201,7 @@ function updateAvatar(){const c=state.choices;blazerMat.color.set(colour(c.blaze
  clearGroup(tie);if(c.tie.style!=='No tie'){if(c.tie.style==='Bow tie'){addSphere(tie,-.09,2.94,.36,.09,.055,.035,tieMat);addSphere(tie,.09,2.94,.36,.09,.055,.035,tieMat)}else{addCylinder(tie,0,2.61,.36,.042,.025,.62,tieMat);addSphere(tie,0,2.93,.36,.06,.07,.04,tieMat)}}
  clearGroup(details);for(let y of [2.68,2.43,2.18])addSphere(details,.15,y,.34,.032,.032,.018,buttonMat);for(let s of [-1,1]){addSphere(details,s*.39,2.34,.25,.055,.025,.015,buttonMat);addSphere(details,s*.4,2.2,.25,.055,.025,.015,buttonMat)}
 }
+};
 updateAvatar();
 stands.push({title:'BLAZERS',x:5.1,z:-1.4},{title:'TROUSERS',x:-5.1,z:-1.4},{title:'SHOES',x:4.6,z:4.5},{title:'TIES',x:5.1,z:-1.4},{title:'BUTTONS',x:-4.6,z:4.5});
 
@@ -214,5 +218,6 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const target=new THREE.Vector3(avatar.position.x,2.15,avatar.position.z);const desired=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*4.8,3.05,avatar.position.z+Math.cos(yaw)*4.8);camera.position.lerp(desired,1-Math.exp(-5*dt));camera.lookAt(target);
  renderer.render(scene,camera)}
 animate();
+}
 renderOptions();renderSteps();renderSummary();
 </script></body></html>
