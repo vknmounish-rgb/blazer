@@ -252,13 +252,23 @@ updateAvatar=function(){
  const c=state.choices;
  blazerMat.color.set(colour(c.blazer.cloth));trouserMat.color.set(colour(c.trousers.cloth));shoeMat.color.set(colour(c.shoes.leather));shirtMat.color.set(colour(c.shirt.cloth));tieMat.color.set(colour(c.tie.cloth));
  const stitch=material('#a89d8b',.88);const line=(parent,pts,mat=stitch,r=.006)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,pts.length*5),r,6,false),mat);mesh.castShadow=true;parent.add(mesh);return mesh};
- const panel=(parent,pts,mat,z=.38)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);sh.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat);mesh.position.z=z;mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;parent.add(mesh);return mesh};
+ const panel=(parent,pts,mat,z=.38)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);sh.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(sh,12),mat);mesh.position.z=z;mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
+ const curvedPanel=(parent,draw,mat,z=.38)=>{const sh=new THREE.Shape();draw(sh);sh.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(sh,20),mat);mesh.position.z=z;mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
  const clothPattern=c.blazer.pattern||'Plain';
  clearGroup(jacket);jacket.scale.x=(c.blazer.fit==='Slim'?.94:c.blazer.fit==='Relaxed'?1.07:1)*THREE.MathUtils.clamp(state.measurements.chest/100,.82,1.2)*THREE.MathUtils.clamp(state.measurements.waist/84,.86,1.16);
- // A shaped tailored jacket shell, with a front opening and layered front quarters.
- lathe(jacket,[[.27,1.84],[.34,1.94],[.39,2.2],[.44,2.53],[.5,2.78],[.46,2.91],[.25,3.0]],blazerMat);
- panel(jacket,[[-.39,2.86],[-.045,2.88],[-.02,2.28],[-.18,1.91],[-.39,2.0]],blazerMat,.475);
- panel(jacket,[[.045,2.88],[.39,2.86],[.39,2.0],[.18,1.91],[.02,2.28]],blazerMat,.475);
+ // A sculpted jacket shell narrows through the waist and releases over the hips.
+ const chest=THREE.MathUtils.clamp(state.measurements.chest/100,.82,1.2);
+ const waist=THREE.MathUtils.clamp(state.measurements.waist/84,.86,1.16);
+ const waistSuppression=c.blazer.fit==='Slim'?.91:c.blazer.fit==='Relaxed'?1.035:.965;
+ lathe(jacket,[[.275*waist,1.84],[.335*waist,1.96],[.365*waist,2.18],[.405*chest,2.43],[.455*chest,2.68],[.49*chest,2.79],[.45*chest,2.91],[.25,3.0]].map((p,i)=>i<3?[p[0]*waistSuppression,p[1]]:p),blazerMat);
+ // Curved front quarters follow the chest and taper naturally into the waist.
+ curvedPanel(jacket,sh=>{sh.moveTo(-.39,2.86);sh.bezierCurveTo(-.28,2.9,-.14,2.89,-.045,2.88);sh.bezierCurveTo(-.035,2.63,-.045,2.35,-.02,2.28);sh.bezierCurveTo(-.075,2.12,-.13,1.98,-.18,1.91);sh.bezierCurveTo(-.28,1.94,-.36,1.97,-.39,2.0)},blazerMat,.475);
+ curvedPanel(jacket,sh=>{sh.moveTo(.045,2.88);sh.bezierCurveTo(.14,2.89,.28,2.9,.39,2.86);sh.lineTo(.39,2.0);sh.bezierCurveTo(.32,1.97,.25,1.94,.18,1.91);sh.bezierCurveTo(.13,2.02,.075,2.16,.02,2.28);sh.bezierCurveTo(.045,2.48,.035,2.7,.045,2.88)},blazerMat,.475);
+ // Side-body panels and waist darts create a more tailored three-dimensional silhouette.
+ for(const side of [-1,1]){
+  curvedPanel(jacket,sh=>{sh.moveTo(side*.39,2.78);sh.bezierCurveTo(side*.46,2.62,side*.43,2.27,side*.37,2.02);sh.lineTo(side*.25,1.94);sh.bezierCurveTo(side*.31,2.2,side*.34,2.5,side*.39,2.78)},blazerMat,.405);
+  line(jacket,[[side*.19,2.32,.49],[side*.17,2.12,.485],[side*.15,1.99,.46]],stitch,.0028);
+ }
  // Lapels are separate overlapping pieces with a visible notch and edge stitching.
  const lapel=c.blazer.lapel||'Notch lapel';
  if(lapel==='Shawl lapel'){
@@ -274,6 +284,10 @@ updateAvatar=function(){
  }
  line(jacket,[[-.31,2.79,.517],[-.19,2.51,.517],[-.055,2.68,.517],[-.01,2.88,.517]],stitch,.004);
  line(jacket,[[.31,2.79,.517],[.19,2.51,.517],[.055,2.68,.517],[.01,2.88,.517]],stitch,.004);
+ // A fine roll line and pick-stitch detail give the lapel a layered tailored finish.
+ line(jacket,[[-.12,2.91,.522],[-.19,2.78,.522],[-.15,2.65,.522]],material('#d1c2a6',.88),.0022);
+ line(jacket,[[.12,2.91,.522],[.19,2.78,.522],[.15,2.65,.522]],material('#d1c2a6',.88),.0022);
+ for(const side of [-1,1])for(let k=0;k<7;k++){const y=2.56+k*.045;addSphere(jacket,side*(.17-(k*.006)),y,.524,.0035,.0035,.002,stitch)}
  // Shoulder roping and a discreet hand-finished edge along the jacket front.
  for(const side of [-1,1]){line(jacket,[[side*.12,2.91,.39],[side*.3,2.88,.31],[side*.45,2.78,.16]],stitch,.003);line(jacket,[[side*.38,2.78,.48],[side*.4,2.35,.47],[side*.36,1.98,.43]],stitch,.0025)}
  // Chest welt, lower pocket flaps and hand-finished seams.
@@ -331,8 +345,12 @@ updateAvatar=function(){
  // Trousers: shaped waist, front fly, crease lines and fit adjustments on the articulated legs.
  clearGroup(trousers);
  const rise=c.trousers.waist||'Mid rise',waistY=rise==='High rise'?1.91:rise==='Low rise'?1.72:1.82;
- addCylinder(trousers,0,waistY,0,.355,.355,.13,trouserMat,40);
- line(trousers,[[0,waistY+.04,.35],[0,waistY-.17,.355]],stitch,.003);
+ const hipWidth=THREE.MathUtils.clamp(state.measurements.hips/100,.86,1.16);
+ addCylinder(trousers,0,waistY,0,.325*hipWidth,.355*hipWidth,.13,trouserMat,48);
+ // Curved waistband, belt loops and a properly shaped fly seam.
+ addCylinder(trousers,0,waistY+.073,0,.36*hipWidth,.36*hipWidth,.035,trouserMat,48);
+ for(const side of [-1,1])for(const x of [.105,.29])addBox(trousers,side*x,waistY+.09,.333*hipWidth,.026,.105,.025,buttonMat,false);
+ line(trousers,[[0,waistY+.04,.35*hipWidth],[.012,waistY-.06,.355*hipWidth],[0,waistY-.17,.355*hipWidth]],stitch,.003);
  if(c.trousers.pleats==='Single pleat'||c.trousers.pleats==='Double pleat'){for(const side of (c.trousers.pleats==='Double pleat'?[-1,1]:[1]))line(trousers,[[side*.1,waistY-.02,.34],[side*.12,1.53,.29]],stitch,.003)}
  if(c.trousers.hem==='Turn-up cuff')for(const side of [-1,1])addCylinder(trousers,side*.22,.17,0,.145,.145,.08,trouserMat,28);
  // Pressed front creases follow each articulated leg, with small knee ease folds.
