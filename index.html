@@ -66,6 +66,7 @@ import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=s=>document.querySelector(s);
 const state={step:-1,bag:[],walk:false,measurements:{height:178,chest:100,waist:84,hips:100,shoulder:46,sleeve:63,neck:39,inseam:82},choices:{
 blazer:{style:'Single breasted',lapel:'Notch lapel',cloth:'Midnight navy',pattern:'Plain',buttons:'Horn',fit:'Regular',pockets:'Flap pockets',vent:'Single vent'},
@@ -99,6 +100,7 @@ $('#walkBtn').onclick=()=>{state.walk=!state.walk;toast(state.walk?'Explore mode
 
 // CINEMATIC ATELIER — physically based materials, detailed architecture and a real GLB fitting model
 let updateAvatar=()=>{},applyMeasurements=()=>{};
+let riggedMixer=null,riggedWalkAction=null,riggedRunAction=null,riggedIdleAction=null,riggedModelRoot=null;
 const canvas=$('#world'),scene=new THREE.Scene();
 scene.background=new THREE.Color('#120824');scene.fog=new THREE.FogExp2('#26102e',.009);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(90,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{sunDirection:{value:new THREE.Vector3(-.45,.18,-.82).normalize()}},vertexShader:'varying vec3 vWorld;void main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec3 vWorld;uniform vec3 sunDirection;void main(){float h=normalize(vWorld).y;float sun=max(dot(normalize(vWorld),sunDirection),0.0);vec3 c=mix(vec3(.07,.03,.14),vec3(.071,.008,.10),smoothstep(-.15,.35,h));c=mix(c,vec3(1.0,.165,.52),smoothstep(-.32,.02,h)*.72);c=mix(c,vec3(1.0,.42,.29),smoothstep(.02,.23,h)*.78);c=mix(c,vec3(1.0,.72,.26),pow(sun,18.0)*.75);gl_FragColor=vec4(c,1.0);}' }));scene.add(sky);
@@ -274,7 +276,7 @@ for(const side of [-1,1]){
 function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
 function colour(name){const map=Object.fromEntries(fabricPalette.map(([n,h])=>[n,h]));Object.assign(map,{'White poplin':'#f4f1e8','Black calf':'#211f1e','Dark brown':'#4c3025','Tan':'#a66c3e','Oxblood':'#542a2c','Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Chestnut':'#754b32','Mid brown':'#68432e','Cordovan':'#3e2427'});return map[name]||'#172d43'}
 function applyCloth(mat,name){const base=new THREE.Color(colour(name));const accent=base.clone().lerp(new THREE.Color('#ffffff'),.22);if(mat.userData.generatedFabricMap)mat.userData.generatedFabricMap.dispose();const map=fabricTexture('#'+base.getHexString(),'#'+accent.getHexString());map.repeat.set(3,3);mat.userData.generatedFabricMap=map;mat.map=map;mat.color.set('#ffffff');mat.needsUpdate=true;}
-applyMeasurements=function(){const m=state.measurements,heightFactor=THREE.MathUtils.clamp(m.height/178,.88,1.12),chestFactor=THREE.MathUtils.clamp(m.chest/100,.82,1.2),waistFactor=THREE.MathUtils.clamp(m.waist/84,.86,1.16),hipFactor=THREE.MathUtils.clamp(m.hips/100,.86,1.16),shoulderFactor=THREE.MathUtils.clamp(m.shoulder/46,.85,1.18),sleeveFactor=THREE.MathUtils.clamp(m.sleeve/63,.88,1.12),inseamFactor=THREE.MathUtils.clamp(m.inseam/82,.88,1.12);avatar.scale.set(.5*shoulderFactor,.5*heightFactor,.5*chestFactor);if(neckMesh){const neckFactor=THREE.MathUtils.clamp(m.neck/39,.88,1.12);neckMesh.scale.set(neckFactor,1,neckFactor)}arms.forEach(a=>{a.scale.y=sleeveFactor;a.scale.x=chestFactor});legs.forEach(a=>{a.scale.y=inseamFactor});if(jacket)jacket.scale.x=(state.choices.blazer.fit==='Slim'?.94:state.choices.blazer.fit==='Relaxed'?1.07:1)*chestFactor*waistFactor;if(trousers)trousers.scale.x=hipFactor;};
+applyMeasurements=function(){const m=state.measurements,heightFactor=THREE.MathUtils.clamp(m.height/178,.88,1.12),chestFactor=THREE.MathUtils.clamp(m.chest/100,.82,1.2),waistFactor=THREE.MathUtils.clamp(m.waist/84,.86,1.16),hipFactor=THREE.MathUtils.clamp(m.hips/100,.86,1.16),shoulderFactor=THREE.MathUtils.clamp(m.shoulder/46,.85,1.18),sleeveFactor=THREE.MathUtils.clamp(m.sleeve/63,.88,1.12),inseamFactor=THREE.MathUtils.clamp(m.inseam/82,.88,1.12);avatar.scale.set(.5*shoulderFactor,.5*heightFactor,.5*chestFactor);if(neckMesh){const neckFactor=THREE.MathUtils.clamp(m.neck/39,.88,1.12);neckMesh.scale.set(neckFactor,1,neckFactor)}arms.forEach(a=>{a.scale.y=sleeveFactor;a.scale.x=chestFactor});legs.forEach(a=>{a.scale.y=inseamFactor});if(jacket)jacket.scale.x=(state.choices.blazer.fit==='Slim'?.94:state.choices.blazer.fit==='Relaxed'?1.07:1);if(trousers)trousers.scale.x=hipFactor;};
 updateAvatar=function(){
  const c=state.choices;
  applyCloth(blazerMat,c.blazer.cloth);applyCloth(trouserMat,c.trousers.cloth);shoeMat.color.set(colour(c.shoes.leather));applyCloth(shirtMat,c.shirt.cloth);applyCloth(tieMat,c.tie.cloth);
@@ -282,7 +284,7 @@ updateAvatar=function(){
  const panel=(parent,pts,mat,z=.38)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);sh.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(sh,12),mat);mesh.position.z=z;mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
  const curvedPanel=(parent,draw,mat,z=.38)=>{const sh=new THREE.Shape();draw(sh);sh.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(sh,20),mat);mesh.position.z=z;mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
  const clothPattern=c.blazer.pattern||'Plain';
- clearGroup(jacket);jacket.scale.x=(c.blazer.fit==='Slim'?.94:c.blazer.fit==='Relaxed'?1.07:1)*THREE.MathUtils.clamp(state.measurements.chest/100,.82,1.2)*THREE.MathUtils.clamp(state.measurements.waist/84,.86,1.16);
+ clearGroup(jacket);jacket.scale.x=(c.blazer.fit==='Slim'?.94:c.blazer.fit==='Relaxed'?1.07:1);
  // A sculpted jacket shell narrows through the waist and releases over the hips.
  const chest=THREE.MathUtils.clamp(state.measurements.chest/100,.82,1.2);
  const waist=THREE.MathUtils.clamp(state.measurements.waist/84,.86,1.16);
@@ -442,6 +444,9 @@ updateAvatar=function(){
  const finish=c.finish||{};
  buttonMat.color.set(finish.button==='Brass'?'#b08a4b':finish.button==='Mother of pearl'?'#ddd8cb':finish.button==='Black corozo'?'#242424':'#473a2d');
  clearGroup(details);
+ // Measurement-aware cloth shaping: taper the waist, release the chest and set the shoulder line per vertex.
+ const fitChest=THREE.MathUtils.clamp(state.measurements.chest/100,.82,1.2),fitWaist=THREE.MathUtils.clamp(state.measurements.waist/84,.86,1.16),fitShoulder=THREE.MathUtils.clamp(state.measurements.shoulder/46,.85,1.18);
+ jacket.traverse(mesh=>{if(!mesh.isMesh||!mesh.geometry?.attributes?.position)return;const attr=mesh.geometry.attributes.position,base=attr.array.slice();mesh.userData.atelierFitBase=base;for(let v=0;v<attr.count;v++){const y=base[v*3+1],chestBlend=THREE.MathUtils.smoothstep(y,1.95,2.72),shoulderBlend=THREE.MathUtils.smoothstep(y,2.66,2.98),radial=THREE.MathUtils.lerp(fitWaist,fitChest,chestBlend),factor=THREE.MathUtils.lerp(radial,fitShoulder,shoulderBlend);attr.array[v*3]=base[v*3]*factor;attr.array[v*3+2]=base[v*3+2]*factor}attr.needsUpdate=true;mesh.geometry.computeVertexNormals()});
  for(const y of buttonYs)for(const x of (doubleBreasted?[-.13,.13]:[.145]))addSphere(details,x,y,.447,.024,.024,.009,buttonMat);
  if(finish.pocket!=='None'){
   const pocketColour=finish.pocket==='Burgundy silk'?'#713342':finish.pocket==='Navy edge'?'#243b57':'#f2eee4';
@@ -452,6 +457,43 @@ updateAvatar=function(){
  for(const side of [-1,1]){line(details,[[side*.39,2.3,.22],[side*.39,2.18,.22]],stitch,.003)}
 };
 updateAvatar();applyMeasurements();
+
+// Load a CC0 rigged fitting model. The procedural tailor remains as a resilient fallback,
+// while its tailored jacket, trousers, cuffs and shoes stay visible as the fit overlay.
+function loadRiggedTailor(){
+ window.__atelierRigStatus='loading';
+ const loader=new GLTFLoader();
+ loader.load('https://grab3d.com/dl/man-base-character-rigged/man-base-character-rigged.glb',gltf=>{
+  const root=gltf.scene;
+  root.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(root),height=bounds.max.y-bounds.min.y;
+  const skinned=[];root.traverse(node=>{if(node.isSkinnedMesh)skinned.push(node)});
+  if(!(height>0)||!skinned.length){window.__atelierRigStatus='invalid-model';console.warn('Rigged fitting model did not contain a usable skinned mesh.');return}
+  const scale=4.4/height;root.scale.setScalar(scale);root.position.y=-bounds.min.y*scale;
+  root.traverse(node=>{
+   if(node.isMesh){node.castShadow=true;node.receiveShadow=true;const mats=Array.isArray(node.material)?node.material:[node.material];const label=(node.name+' '+mats.map(m=>m?.name||'').join(' ')).toLowerCase();if(/t.?shirt|shorts|underwear|base.?clothing/.test(label))node.visible=false;mats.forEach(mat=>{if(mat&&'roughness'in mat){mat.roughness=Math.max(.48,mat.roughness||.5);mat.envMapIntensity=.9}})}
+  });
+  avatar.add(root);riggedModelRoot=root;
+  // Replace only the procedural body surfaces; retain the bespoke garment geometry and its articulated sleeves.
+  torso.visible=false;neckMesh.visible=false;head.visible=false;
+  body.traverse(node=>{if(node.isMesh&&node.material===skin)node.visible=false});
+  riggedMixer=new THREE.AnimationMixer(root);
+  const clips=gltf.animations||[];
+  const idle=clips.find(c=>/idle|stand|breath/i.test(c.name));
+  const walk=clips.find(c=>/walk/i.test(c.name));
+  const run=clips.find(c=>/run|jog/i.test(c.name));
+  if(idle){riggedIdleAction=riggedMixer.clipAction(idle);riggedIdleAction.play()}
+  if(walk){riggedWalkAction=riggedMixer.clipAction(walk);riggedWalkAction.setEffectiveWeight(0);riggedWalkAction.play()}
+  if(run){riggedRunAction=riggedMixer.clipAction(run);riggedRunAction.setEffectiveWeight(0);riggedRunAction.play()}
+  window.__atelierRigStatus='ready';
+  window.__atelierRigMeta={skinnedMeshes:skinned.length,bones:root.getObjectByProperty('type','Bone')?root.children.length:0,animations:clips.map(c=>c.name),heightMetres:height};
+  toast('Rigged fitting model loaded · '+skinned.length+' skinned mesh(es)');
+ },undefined,error=>{
+  window.__atelierRigStatus='failed';console.warn('Rigged model could not be loaded; keeping the procedural fitting model.',error);
+  toast('Studio mannequin active · external model unavailable');
+ });
+}
+loadRiggedTailor();
 
 document.body.classList.add('vc-mode');
 const hud=document.createElement('div');hud.id='viceHud';hud.innerHTML='<div class="vc-top"><div class="vc-glass vc-bank"><div class="vc-kicker">ATELIER CREDITS · DEMO</div><div class="vc-cash" id="vcCash">$250,000</div><div id="vcDelta"></div></div><div class="vc-glass vc-stars" id="vcStars">◆ ◆ ◆ ◆ ◆</div><div class="vc-glass vc-clock"><span id="vcTime">19:42</span><span>LEONIDA</span><button id="vcAudio">♫ ON</button></div></div><div class="vc-glass vc-radar"><canvas id="vcRadar" width="300" height="300"></canvas></div><div class="vc-glass vc-action"><b>E</b><span id="vcAction">EXPLORE THE ATELIER</span><div class="vc-progress"><i id="vcDistance"></i></div></div><div class="vc-prompt" id="vcPrompt"><em>[E]</em> INTERACT</div></div>';document.body.appendChild(hud);
@@ -484,6 +526,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  velocity.lerp(desiredVelocity,1-Math.exp(-(desiredVelocity.lengthSq()>0?9:12)*dt));
  const candidate=avatar.position.clone().addScaledVector(velocity,dt);for(const st of stands){const dx=candidate.x-st.x,dz=candidate.z-st.z,dist=Math.hypot(dx,dz);if(dist<1.45){if(Math.abs(dx)>Math.abs(dz))candidate.x=st.x+Math.sign(dx||1)*1.45;else candidate.z=st.z+Math.sign(dz||1)*1.45}}avatar.position.copy(candidate);avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-12.4,12.4);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-12.4,12.4);
  const actualSpeed=velocity.length(),moving=actualSpeed>.12;walkBlend=THREE.MathUtils.damp(walkBlend,moving?Math.min(1,actualSpeed/2.0):0,10,dt);
+ if(riggedMixer){const blend=Math.min(1,actualSpeed/1.8);if(riggedWalkAction)riggedWalkAction.setEffectiveWeight(keys.shift&&riggedRunAction?0:blend);if(riggedRunAction)riggedRunAction.setEffectiveWeight(keys.shift?blend:0);if(riggedIdleAction)riggedIdleAction.setEffectiveWeight(1-blend);riggedMixer.update(dt)}
  if(moving){avatar.rotation.y=THREE.MathUtils.dampAngle(avatar.rotation.y,yaw,10,dt);walkTime+=dt*(5.2+actualSpeed*1.6)}
  const stride=Math.sin(walkTime),opposite=Math.sin(walkTime+Math.PI);
  arms.forEach((a,i)=>{const phase=i?opposite:stride;a.rotation.x=THREE.MathUtils.damp(a.rotation.x,phase*.48*walkBlend,13,dt);a.rotation.z=THREE.MathUtils.damp(a.rotation.z,(i?1:-1)*.035*walkBlend,10,dt)});
