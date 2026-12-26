@@ -67,8 +67,8 @@ finish:{button:'Dark horn',pocket:'White linen',monogram:'None',price:25}
 }};
 const steps=['blazer','trousers','shoes','shirt','tie','finish'];
 const data={
-blazer:{title:'The blazer',groups:[['Silhouette','style',['Single breasted','Double breasted','One button']],['Lapel','lapel',['Notch lapel','Peak lapel','Shawl lapel']],['Cloth colour','cloth',['Midnight navy','Charcoal','Black','Camel','Olive','Burgundy']],['Weave','pattern',['Plain','Fine texture','Pinstripe','Windowpane']]],swatches:{cloth:{'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42','Burgundy':'#642f3c'}},price:395},
-trousers:{title:'The trousers',groups:[['Cut','cut',['Slim tailored','Straight','Wide leg','Tapered']],['Cloth colour','cloth',['Midnight navy','Charcoal','Black','Camel','Olive']],['Rise','waist',['Low rise','Mid rise','High rise']]],swatches:{cloth:{'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42'}},price:145},
+blazer:{title:'The blazer',groups:[['Silhouette','style',['Single breasted','Double breasted','One button']],['Lapel','lapel',['Notch lapel','Peak lapel','Shawl lapel']],['Cloth colour','cloth',['Midnight navy','Charcoal','Black','Camel','Olive','Burgundy']],['Weave','pattern',['Plain','Fine texture','Pinstripe','Windowpane']],['Fit','fit',['Slim','Regular','Relaxed']],['Pockets','pockets',['Flap pockets','Patch pockets','Jetted pockets']],['Back vent','vent',['Single vent','Double vent','No vent']]],swatches:{cloth:{'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42','Burgundy':'#642f3c'}},price:395},
+trousers:{title:'The trousers',groups:[['Cut','cut',['Slim tailored','Straight','Wide leg','Tapered']],['Cloth colour','cloth',['Midnight navy','Charcoal','Black','Camel','Olive']],['Rise','waist',['Low rise','Mid rise','High rise']],['Pleats','pleats',['Flat front','Single pleat','Double pleat']],['Hem','hem',['Plain hem','Turn-up cuff']]],swatches:{cloth:{'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42'}},price:145},
 shoes:{title:'The shoes',groups:[['Silhouette','style',['Oxford','Derby','Loafer','Monk strap','Chelsea boot']],['Leather','leather',['Black calf','Dark brown','Tan','Oxblood']],['Sole','sole',['Leather','Rubber','Dainite'] ]],swatches:{leather:{'Black calf':'#211f1e','Dark brown':'#4c3025','Tan':'#a66c3e','Oxblood':'#542a2c'}},price:185},
 shirt:{title:'The shirt',groups:[['Collar','collar',['Cutaway','Spread','Button down','Point']],['Cloth','cloth',['White poplin','Sky blue','Ivory','Pale pink']],['Cuff','cuff',['Double cuff','Button cuff','Convertible']]],swatches:{cloth:{'White poplin':'#f4f1e8','Sky blue':'#a8c3d2','Ivory':'#e8dfc9','Pale pink':'#e2c8c5'}},price:85},
 tie:{title:'The tie',groups:[['Shape','style',['Classic tie','Slim tie','Bow tie','No tie']],['Silk colour','cloth',['Burgundy silk','Navy silk','Forest green','Champagne','Black']],['Pattern','pattern',['Plain','Repp stripe','Micro dot','Paisley']]],swatches:{cloth:{'Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Black':'#222222'}},price:65},
@@ -213,7 +213,7 @@ updateAvatar=function(){
  const line=(parent,pts,mat=gold,r=.006)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,pts.length*5),r,6,false),mat);mesh.castShadow=true;parent.add(mesh);return mesh};
  const panel=(parent,pts,mat,z=.38)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);sh.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat);mesh.position.z=z;mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;parent.add(mesh);return mesh};
  const clothPattern=c.blazer.pattern||'Plain';
- clearGroup(jacket);
+ clearGroup(jacket);jacket.scale.x=c.blazer.fit==='Slim'?.94:c.blazer.fit==='Relaxed'?1.07:1;
  // A shaped tailored jacket shell, with a front opening and layered front quarters.
  lathe(jacket,[[.27,1.84],[.34,1.94],[.39,2.2],[.44,2.53],[.5,2.78],[.46,2.91],[.25,3.0]],blazerMat);
  panel(jacket,[[-.39,2.86],[-.045,2.88],[-.02,2.28],[-.18,1.91],[-.39,2.0]],blazerMat,.475);
@@ -237,9 +237,12 @@ updateAvatar=function(){
  panel(jacket,[[-.37,2.46],[-.2,2.46],[-.2,2.42],[-.37,2.42]],walnut,.414);
  for(const side of [-1,1]){
   const x=side*.27;
-  panel(jacket,[[x-.105,2.22],[x+.105,2.22],[x+.095,2.13],[x-.095,2.13]],blazerMat,.414);
-  line(jacket,[[x-.1,2.22,.519],[x+.1,2.22,.519]],gold,.003);
+  if(c.blazer.pockets==='Patch pockets')panel(jacket,[[x-.11,2.27],[x+.11,2.27],[x+.1,2.08],[x-.1,2.08]],blazerMat,.505);
+  else if(c.blazer.pockets!=='Jetted pockets'){panel(jacket,[[x-.105,2.22],[x+.105,2.22],[x+.095,2.13],[x-.095,2.13]],blazerMat,.505);line(jacket,[[x-.1,2.22,.523],[x+.1,2.22,.523]],gold,.003)}
+  else line(jacket,[[x-.1,2.2,.523],[x+.1,2.2,.523]],gold,.003);
  }
+ const vent=c.blazer.vent||'Single vent';
+ if(vent!=='No vent'){const zs=-.405;if(vent==='Double vent'){line(jacket,[[-.22,1.92,zs],[-.22,2.24,zs]],gold,.003);line(jacket,[[.22,1.92,zs],[.22,2.24,zs]],gold,.003)}else line(jacket,[[0,1.92,zs],[0,2.28,zs]],gold,.003)}
  const doubleBreasted=c.blazer.style==='Double breasted';
  const buttonYs=doubleBreasted?[2.57,2.34,2.11]:c.blazer.style==='One button'?[2.34]:[2.48,2.22];
  for(const y of buttonYs){
@@ -265,7 +268,7 @@ updateAvatar=function(){
  panel(shirt,[[.12,3.0],[collarWidth,2.9],[.04,2.78],[0,2.91]],shirtMat,.515);
  if(collarStyle==='Button down'){addSphere(shirt,-.12,2.91,.525,.018,.018,.012,buttonMat);addSphere(shirt,.12,2.91,.525,.018,.018,.012,buttonMat)}
  // Shirt cuffs peek out below each moving jacket sleeve.
- cuffDisplays.forEach((cuff,i)=>{clearGroup(cuff);addCylinder(cuff,0,0,0,.091,.095,.075,shirtMat,24);addCylinder(cuff,0,-.043,0,.093,.093,.018,gold,24);if(c.shirt.cuff==='Double cuff')addSphere(cuff,0,-.005,.095,.022,.022,.012,buttonMat)});
+ cuffDisplays.forEach((cuff,i)=>{clearGroup(cuff);addCylinder(cuff,0,0,0,.091,.095,.075,shirtMat,24);addCylinder(cuff,0,-.043,0,.093,.093,.018,gold,24);if(c.shirt.cuff==='Double cuff')addSphere(cuff,0,-.005,.095,.022,.022,.012,buttonMat);else addSphere(cuff,0,-.005,.095,.012,.012,.009,buttonMat);});
  // Tie shape is a proper tapered blade or bow, with selectable width.
  clearGroup(tie);
  if(c.tie.style!=='No tie'){
@@ -275,8 +278,10 @@ updateAvatar=function(){
    const width=c.tie.style==='Slim tie'?.075:.105;
    panel(tie,[[-.045,2.94],[.045,2.94],[width/2,2.1],[-width/2,2.1]],tieMat,.535);
    panel(tie,[[-.06,2.97],[.06,2.97],[.04,2.86],[-.04,2.86]],tieMat,.54);
-   if(c.tie.pattern==='Repp stripe'||c.tie.pattern==='Micro dot'){
-    for(let y=2.28;y<2.82;y+=.16)line(tie,[[-.025,y,.543],[.025,y+.045,.543]],gold,.004);
+   if(c.tie.pattern==='Repp stripe'){
+    for(let y=2.28;y<2.82;y+=.16)line(tie,[[-.03,y,.543],[.03,y+.045,.543]],gold,.004);
+   }else if(c.tie.pattern==='Micro dot'||c.tie.pattern==='Paisley'){
+    for(let y=2.28;y<2.84;y+=.12)for(let x=-.025;x<=.025;x+=.05)addSphere(tie,x,y,.548,c.tie.pattern==='Paisley'?.012:.008,c.tie.pattern==='Paisley'?.018:.008,.006,gold);
    }
   }
  }
@@ -285,13 +290,18 @@ updateAvatar=function(){
  const rise=c.trousers.waist||'Mid rise',waistY=rise==='High rise'?1.91:rise==='Low rise'?1.72:1.82;
  addCylinder(trousers,0,waistY,0,.355,.355,.13,trouserMat,40);
  line(trousers,[[0,waistY+.04,.35],[0,waistY-.17,.355]],gold,.003);
+ if(c.trousers.pleats==='Single pleat'||c.trousers.pleats==='Double pleat'){for(const side of (c.trousers.pleats==='Double pleat'?[-1,1]:[1]))line(trousers,[[side*.1,waistY-.02,.34],[side*.12,1.53,.29]],gold,.003)}
+ if(c.trousers.hem==='Turn-up cuff')for(const side of [-1,1])addCylinder(trousers,side*.22,.17,0,.145,.145,.08,trouserMat,28);
  const fit=c.trousers.cut||'Slim tailored',fitScale=fit==='Wide leg'?1.2:fit==='Straight'?1.08:fit==='Tapered'?.88:.96;
  legs.forEach((leg,i)=>{leg.scale.x=fitScale;knees[i].scale.x=fit==='Wide leg'?1.12:fit==='Straight'?1.04:fit==='Tapered'?.88:.94});
  // Shoes have a sole, heel, upper and toe cap, and change silhouette by style.
  shoeDisplays.forEach((shoe,i)=>{
   clearGroup(shoe);
   const style=c.shoes.style||'Oxford',boot=style==='Chelsea boot',loafer=style==='Loafer';
-  addBox(shoe,0,-.015,.11,boot?.22:.235,.075,.46,material('#171514',.48),true);
+  const sole=c.shoes.sole||'Leather',soleThickness=sole==='Rubber'?.105:sole==='Dainite'?.085:.055;
+  const soleMaterial=material(sole==='Leather'?'#39291f':'#171514',.5);
+  addBox(shoe,0,-.015,.11,boot?.22:.235,soleThickness,.46,soleMaterial,true);
+  if(sole==='Dainite')for(let x=-.075;x<=.075;x+=.05)for(let z=-.04;z<=.28;z+=.08)addSphere(shoe,x,-.065,z,.012,.009,.012,soleMaterial);
   addSphere(shoe,0,.055,.14,boot?.112:.12,.105,boot?.23:.25,shoeMat);
   addSphere(shoe,0,.045,.285,.12,.075,.14,shoeMat);
   addSphere(shoe,0,.035,-.055,.105,.07,.085,shoeMat);
