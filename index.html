@@ -218,12 +218,12 @@ updateAvatar=function(){const c=state.choices;blazerMat.color.set(colour(c.blaze
 }
 };
 updateAvatar();
-stands.push({title:'BLAZERS',x:5.1,z:-1.4},{title:'TROUSERS',x:-5.1,z:-1.4},{title:'SHOES',x:4.6,z:4.5},{title:'TIES',x:5.1,z:-1.4},{title:'BUTTONS',x:-4.6,z:4.5});
+
 
 // Smooth third-person movement, with bounded walkable salon and pointer-drag look.
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let yaw=0,drag=false,lastX=0;canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
-function interact(){const nearest=stands.map(s=>({...s,d:Math.hypot(avatar.position.x-s.x,avatar.position.z-s.z)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.5){const map={BLAZERS:0,TROUSERS:1,SHOES:2,TIES:4,BUTTONS:5,FINISHING:5};state.step=map[nearest.title]??state.step;renderOptions();renderSteps();toast('Browsing '+nearest.title.toLowerCase())}else toast('Walk closer to a display to browse')}
+function interact(){const nearest=stands.map(s=>({...s,d:Math.hypot(avatar.position.x-s.x,avatar.position.z-s.z)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.5){const map={BLAZERS:0,TROUSERS:1,SHOES:2,SHIRTS:3,COATS:0,TIES:4,BUTTONS:5,FINISHING:5};state.step=map[nearest.title]??state.step;renderOptions();renderSteps();toast('Browsing '+nearest.title.toLowerCase())}else toast('Walk closer to a display to browse')}
 let clock=new THREE.Clock(),walkTime=0,walkBlend=0;const velocity=new THREE.Vector3(),desiredVelocity=new THREE.Vector3();
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const speed=keys.shift?3.35:1.8;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);desiredVelocity.set(0,0,0);
