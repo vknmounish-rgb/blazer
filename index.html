@@ -216,29 +216,29 @@ updateAvatar=function(){
  clearGroup(jacket);
  // A shaped tailored jacket shell, with a front opening and layered front quarters.
  lathe(jacket,[[.27,1.84],[.34,1.94],[.39,2.2],[.44,2.53],[.5,2.78],[.46,2.91],[.25,3.0]],blazerMat);
- panel(jacket,[[-.39,2.86],[-.045,2.88],[-.02,2.28],[-.18,1.91],[-.39,2.0]],blazerMat,.365);
- panel(jacket,[[.045,2.88],[.39,2.86],[.39,2.0],[.18,1.91],[.02,2.28]],blazerMat,.365);
+ panel(jacket,[[-.39,2.86],[-.045,2.88],[-.02,2.28],[-.18,1.91],[-.39,2.0]],blazerMat,.475);
+ panel(jacket,[[.045,2.88],[.39,2.86],[.39,2.0],[.18,1.91],[.02,2.28]],blazerMat,.475);
  // Lapels are separate overlapping pieces with a visible notch and edge stitching.
  const lapel=c.blazer.lapel||'Notch lapel';
  if(lapel==='Shawl lapel'){
-  panel(jacket,[[-.12,2.98],[-.29,2.8],[-.17,2.47],[-.04,2.72],[.02,2.91]],blazerMat,.405);
-  panel(jacket,[[.12,2.98],[.29,2.8],[.17,2.47],[.04,2.72],[-.02,2.91]],blazerMat,.405);
+  panel(jacket,[[-.12,2.98],[-.29,2.8],[-.17,2.47],[-.04,2.72],[.02,2.91]],blazerMat,.505);
+  panel(jacket,[[.12,2.98],[.29,2.8],[.17,2.47],[.04,2.72],[-.02,2.91]],blazerMat,.505);
  }else{
-  panel(jacket,[[-.11,2.98],[-.32,2.79],[-.2,2.5],[-.055,2.68],[-.01,2.88]],blazerMat,.405);
-  panel(jacket,[[.11,2.98],[.32,2.79],[.2,2.5],[.055,2.68],[.01,2.88]],blazerMat,.405);
+  panel(jacket,[[-.11,2.98],[-.32,2.79],[-.2,2.5],[-.055,2.68],[-.01,2.88]],blazerMat,.505);
+  panel(jacket,[[.11,2.98],[.32,2.79],[.2,2.5],[.055,2.68],[.01,2.88]],blazerMat,.505);
   if(lapel==='Peak lapel'){
-   panel(jacket,[[-.32,2.79],[-.43,2.91],[-.23,2.94],[-.11,2.98]],blazerMat,.412);
-   panel(jacket,[[.32,2.79],[.43,2.91],[.23,2.94],[.11,2.98]],blazerMat,.412);
+   panel(jacket,[[-.32,2.79],[-.43,2.91],[-.23,2.94],[-.11,2.98]],blazerMat,.512);
+   panel(jacket,[[.32,2.79],[.43,2.91],[.23,2.94],[.11,2.98]],blazerMat,.512);
   }
  }
- line(jacket,[[-.31,2.79,.421],[-.19,2.51,.421],[-.055,2.68,.421],[-.01,2.88,.421]],gold,.004);
- line(jacket,[[.31,2.79,.421],[.19,2.51,.421],[.055,2.68,.421],[.01,2.88,.421]],gold,.004);
+ line(jacket,[[-.31,2.79,.517],[-.19,2.51,.517],[-.055,2.68,.517],[-.01,2.88,.517]],gold,.004);
+ line(jacket,[[.31,2.79,.517],[.19,2.51,.517],[.055,2.68,.517],[.01,2.88,.517]],gold,.004);
  // Chest welt, lower pocket flaps and hand-finished seams.
  panel(jacket,[[-.37,2.46],[-.2,2.46],[-.2,2.42],[-.37,2.42]],walnut,.414);
  for(const side of [-1,1]){
   const x=side*.27;
   panel(jacket,[[x-.105,2.22],[x+.105,2.22],[x+.095,2.13],[x-.095,2.13]],blazerMat,.414);
-  line(jacket,[[x-.1,2.22,.423],[x+.1,2.22,.423]],gold,.003);
+  line(jacket,[[x-.1,2.22,.519],[x+.1,2.22,.519]],gold,.003);
  }
  const doubleBreasted=c.blazer.style==='Double breasted';
  const buttonYs=doubleBreasted?[2.57,2.34,2.11]:c.blazer.style==='One button'?[2.34]:[2.48,2.22];
@@ -257,12 +257,13 @@ updateAvatar=function(){
  // Shirt front, placket, collar points and tie bar.
  clearGroup(shirt);
  addSphere(shirt,0,2.48,.315,.205,.48,.09,shirtMat);
- line(shirt,[[0,2.13,.405],[0,2.78,.405]],gold,.003);
+ panel(shirt,[[-.072,2.82],[.072,2.82],[.072,2.12],[-.072,2.12]],shirtMat,.49);
+ line(shirt,[[0,2.13,.515],[0,2.78,.515]],gold,.003);
  const collarStyle=c.shirt.collar||'Spread';
  const collarWidth=collarStyle==='Cutaway'?.19:collarStyle==='Point'?.105:.15;
- panel(shirt,[[-.12,3.0],[-collarWidth,2.9],[-.04,2.78],[0,2.91]],shirtMat,.415);
- panel(shirt,[[.12,3.0],[collarWidth,2.9],[.04,2.78],[0,2.91]],shirtMat,.415);
- if(collarStyle==='Button down'){addSphere(shirt,-.12,2.91,.425,.018,.018,.012,buttonMat);addSphere(shirt,.12,2.91,.425,.018,.018,.012,buttonMat)}
+ panel(shirt,[[-.12,3.0],[-collarWidth,2.9],[-.04,2.78],[0,2.91]],shirtMat,.515);
+ panel(shirt,[[.12,3.0],[collarWidth,2.9],[.04,2.78],[0,2.91]],shirtMat,.515);
+ if(collarStyle==='Button down'){addSphere(shirt,-.12,2.91,.525,.018,.018,.012,buttonMat);addSphere(shirt,.12,2.91,.525,.018,.018,.012,buttonMat)}
  // Shirt cuffs peek out below each moving jacket sleeve.
  cuffDisplays.forEach((cuff,i)=>{clearGroup(cuff);addCylinder(cuff,0,0,0,.091,.095,.075,shirtMat,24);addCylinder(cuff,0,-.043,0,.093,.093,.018,gold,24);if(c.shirt.cuff==='Double cuff')addSphere(cuff,0,-.005,.095,.022,.022,.012,buttonMat)});
  // Tie shape is a proper tapered blade or bow, with selectable width.
@@ -272,10 +273,10 @@ updateAvatar=function(){
    addSphere(tie,-.095,2.91,.45,.105,.065,.035,tieMat);addSphere(tie,.095,2.91,.45,.105,.065,.035,tieMat);addCylinder(tie,0,2.91,.455,.045,.045,.055,tieMat);
   }else{
    const width=c.tie.style==='Slim tie'?.075:.105;
-   panel(tie,[[-.045,2.94],[.045,2.94],[width/2,2.1],[-width/2,2.1]],tieMat,.455);
-   panel(tie,[[-.06,2.97],[.06,2.97],[.04,2.86],[-.04,2.86]],tieMat,.46);
+   panel(tie,[[-.045,2.94],[.045,2.94],[width/2,2.1],[-width/2,2.1]],tieMat,.535);
+   panel(tie,[[-.06,2.97],[.06,2.97],[.04,2.86],[-.04,2.86]],tieMat,.54);
    if(c.tie.pattern==='Repp stripe'||c.tie.pattern==='Micro dot'){
-    for(let y=2.28;y<2.82;y+=.16)line(tie,[[-.025,y,.463],[.025,y+.045,.463]],gold,.004);
+    for(let y=2.28;y<2.82;y+=.16)line(tie,[[-.025,y,.543],[.025,y+.045,.543]],gold,.004);
    }
   }
  }
