@@ -16,7 +16,7 @@ Open `index.html` through a local web server (for example, VS Code Live Server).
 - No retail prices or checkout are shown; this is a private design and fitting prototype.
 - Selections rebuild the relevant garment geometry and materials in the 3D scene immediately.
 - Larger 28 × 28 metre showroom footprint with walnut feature wall, brass detailing, glazed windows, tailored rug, lounge seating, garment rails, dedicated shoe and tie displays, shirt and coat rails, and full-height mirror.
-- Physically based materials, procedural woven-fabric and wood textures, fabric micro-weave normal maps, environment reflections, soft shadows and warm/cool studio lighting.
+- Physically based materials, procedural woven-fabric and wood textures, fabric micro-weave normal maps, procedural skin microtexture and physically based skin shading, facial features and groomed hair detail, environment reflections, soft shadows and warm/cool studio lighting.
 
 
 ## Important limitations
