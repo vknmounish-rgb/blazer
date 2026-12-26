@@ -93,7 +93,7 @@ const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,2.7,
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-renderer.useLegacyLights=false;
+// Three.js r160 uses physically correct lighting by default.
 const pmrem=new THREE.PMREMGenerator(renderer);const roomEnv=new RoomEnvironment();const env=pmrem.fromScene(roomEnv,.04);scene.environment=env.texture;roomEnv.dispose();pmrem.dispose();
 
 function fabricTexture(base,accent){
@@ -170,7 +170,7 @@ for(let x of [-7,7]){const p=addGroup(scene,x,0,5.8);addCylinder(p,0,.42,0,.42,.
 // Full-height mirror with brass frame
 const mirror=addGroup(scene,7.15,0,-3.2);addBox(mirror,0,2.2,0,1.3,4.3,.12,gold);addBox(mirror,0,2.2,.08,1.17,4.12,.035,new THREE.MeshPhysicalMaterial({color:'#b5c2c3',metalness:.92,roughness:.08,clearcoat:1}));
 // Fitting model: free CC0 GLB; local procedural tailoring figure remains the controllable player.
-const loader=new GLTFLoader();loader.load('https://mint.gg/free-3d-models/download/realistic-human.glb',gltf=>{
+const loader=new GLTFLoader();loader.load('https://mint.gg/free-3d-models/download/realistic-human.glb?direct=1',gltf=>{
  const model=gltf.scene;const box3=new THREE.Box3().setFromObject(model);const size=box3.getSize(new THREE.Vector3());const scale=1.82/size.y;model.scale.setScalar(scale);const center=box3.getCenter(new THREE.Vector3());model.position.set(0,.42,-1.05);model.position.x-=center.x*scale;model.position.z-=center.z*scale;
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.48,o.material.roughness??.7)}}});platform.add(model);window.__atelierModelLoaded=true;
 },undefined,err=>{console.warn('Optional CC0 fitting model could not load; procedural fitting figure remains active.',err)});
