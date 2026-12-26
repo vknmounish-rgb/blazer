@@ -100,7 +100,13 @@ $('#walkBtn').onclick=()=>{state.walk=!state.walk;toast(state.walk?'Explore mode
 // CINEMATIC ATELIER — physically based materials, detailed architecture and a real GLB fitting model
 let updateAvatar=()=>{},applyMeasurements=()=>{};
 const canvas=$('#world'),scene=new THREE.Scene();
-scene.background=new THREE.Color('#b9b0a2');scene.fog=new THREE.FogExp2('#b9b0a2',.012);
+scene.background=new THREE.Color('#120824');scene.fog=new THREE.FogExp2('#26102e',.009);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(90,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{sunDirection:{value:new THREE.Vector3(-.45,.18,-.82).normalize()}},vertexShader:'varying vec3 vWorld;void main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec3 vWorld;uniform vec3 sunDirection;void main(){float h=normalize(vWorld).y;float sun=max(dot(normalize(vWorld),sunDirection),0.0);vec3 c=mix(vec3(.07,.03,.14),vec3(.071,.008,.10),smoothstep(-.15,.35,h));c=mix(c,vec3(1.0,.165,.52),smoothstep(-.32,.02,h)*.72);c=mix(c,vec3(1.0,.42,.29),smoothstep(.02,.23,h)*.78);c=mix(c,vec3(1.0,.72,.26),pow(sun,18.0)*.75);gl_FragColor=vec4(c,1.0);}' }));scene.add(sky);
+const dustGeo=new THREE.BufferGeometry(),dustCount=360,dustPos=new Float32Array(dustCount*3),dustSeed=new Float32Array(dustCount);
+for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*22;dustPos[i*3+1]=Math.random()*5.4;dustPos[i*3+2]=(Math.random()-.5)*20;dustSeed[i]=Math.random()*Math.PI*2}
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+const dustMat=new THREE.PointsMaterial({color:'#ffd99a',size:.035,transparent:true,opacity:.62,depthWrite:false,blending:THREE.AdditiveBlending});
+const dust=new THREE.Points(dustGeo,dustMat);scene.add(dust);
 const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,2.7,7);
 let renderer=null;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});}catch(webglError){console.warn('WebGL is unavailable in this browser; keeping the configurator usable.',webglError);const fallback=document.createElement('div');fallback.className='render-fallback';fallback.innerHTML='<div class="fallback-kicker">ATELIER · FITTING SALON</div><div class="fallback-title">3D preview unavailable</div><p>This browser could not create a WebGL graphics context. Open the shop in an up-to-date Chrome or Edge browser with hardware acceleration enabled.</p><div class="fallback-figure">✦</div>';canvas.parentElement.appendChild(fallback);}
