@@ -55,6 +55,8 @@ h1{font:600 29px/1.08 'Playfair Display';margin:10px 0 10px;letter-spacing:-.5px
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 const $=s=>document.querySelector(s);
 const state={step:0,bag:[],walk:false,choices:{
 blazer:{style:'Single breasted',lapel:'Notch lapel',cloth:'Midnight navy',pattern:'Plain',buttons:'Horn',price:395},
@@ -84,89 +86,133 @@ $('#confirmLook').onclick=()=>{state.bag.push(JSON.parse(JSON.stringify(state.ch
 function openReview(){$('#modalText').textContent='Your outfit is currently estimated at '+$('#total').textContent+'. This demo saves your selections locally for this session. No payment is taken and no order is sent.';$('#modal').classList.add('open')}
 $('#walkBtn').onclick=()=>{state.walk=!state.walk;toast(state.walk?'Explore mode: use WASD to walk around':'Fitting mode: choose your next garment')};
 
-// 3D atelier
-const canvas=$('#world'),scene=new THREE.Scene();scene.background=new THREE.Color('#d8d0c1');scene.fog=new THREE.Fog('#d8d0c1',17,48);
-const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,3.2,8);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-scene.add(new THREE.HemisphereLight(0xfff3df,0x6c6a66,2.1));
-const keyLight=new THREE.DirectionalLight(0xffe8c8,3.2);keyLight.position.set(-5,9,6);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);scene.add(keyLight);
-const fill=new THREE.PointLight(0xc9d9e2,80,22);fill.position.set(5,4,2);scene.add(fill);
-function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
-const floorMat=mat('#b7aa95'),wallMat=mat('#e8e0d2'),darkMat=mat('#1c303c'),goldMat=mat('#b28d57',.3,.7);
-function box(parent,x,y,z,w,h,d,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-box(scene,0,-.15,0,30,.3,30,floorMat);
-for(let x of [-7,7])box(scene,x,3,-7,.25,6,14,wallMat);
-box(scene,0,3,-7,14,6,.25,wallMat);
-for(let z=-6;z<7;z+=3){box(scene,-6.86,3,z,.06,5.8,.08,goldMat);box(scene,6.86,3,z,.06,5.8,.08,goldMat)}
-// ceiling beams and display rails
-for(let x=-5;x<=5;x+=2.5){box(scene,x,5.8,-1,.06,.06,11,goldMat)}
-// runner carpet
-box(scene,0,.02,0,2.1,.04,13,mat('#7a3038'));
-for(let z=-6;z<=6;z+=.35)box(scene,0,.045,z,1.8,.008,.012,goldMat);
-// hanging lights
-for(let x of [-4,0,4]){let cord=box(scene,x,4.8,-2,.025,1,.025,darkMat);let lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mat('#fff0cf',.2));lamp.position.set(x,4.25,-2);scene.add(lamp);let pl=new THREE.PointLight(0xffe4bd,35,8);pl.position.set(x,4,-2);scene.add(pl)}
-// wall signage
-const sign=box(scene,0,3.6,-6.82,3.2,1.1,.08,darkMat); 
-// mannequin
-const avatar=new THREE.Group();scene.add(avatar);avatar.position.set(0,0,2.0);
-const body=new THREE.Group();avatar.add(body);
-const skin=mat('#c58f6c'),hair=mat('#2c2522'),shirtMat=mat('#eee8dc'),blazerMat=mat('#172d43'),trouserMat=mat('#172d43'),shoeMat=mat('#24201d'),tieMat=mat('#713342'),seamMat=mat('#b99b6d',.7);
-function sphere(parent,x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
-function cyl(parent,x,y,z,rt,rb,h,m,seg=20){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-const torso=sphere(body,0,2.45,0,.48,.67,.25,shirtMat);
-const neck=cyl(body,0,3.12,0,.12,.13,.25,skin);
-const head=sphere(body,0,3.48,0,.27,.34,.25,skin);
-sphere(body,0,3.72,-.01,.275,.16,.255,hair);
-sphere(body,-.274,3.47,0,.055,.1,.08,skin);sphere(body,.274,3.47,0,.055,.1,.08,skin);
-sphere(body,-.1,3.52,.226,.025,.025,.018,mat('#29221e'));sphere(body,.1,3.52,.226,.025,.025,.018,mat('#29221e'));
-sphere(body,0,3.42,.25,.04,.025,.025,mat('#805744'));
-const arms=[],legs=[];
-for(let side of [-1,1]){
- let arm=new THREE.Group();arm.position.set(side*.48,2.85,0);body.add(arm);cyl(arm,0,-.38,0,.13,.105,.72,skin);sphere(arm,0,-.78,.02,.11,.14,.11,skin);arms.push(arm);
- let leg=new THREE.Group();leg.position.set(side*.22,1.65,0);body.add(leg);cyl(leg,0,-.53,0,.16,.125,1.05,skin);sphere(leg,0,-1.06,.09,.14,.12,.27,shoeMat);legs.push(leg);
+// CINEMATIC ATELIER — physically based materials, detailed architecture and a real GLB fitting model
+const canvas=$('#world'),scene=new THREE.Scene();
+scene.background=new THREE.Color('#b9b0a2');scene.fog=new THREE.FogExp2('#b9b0a2',.012);
+const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,2.7,7);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.useLegacyLights=false;
+const pmrem=new THREE.PMREMGenerator(renderer);const roomEnv=new RoomEnvironment();const env=pmrem.fromScene(roomEnv,.04);scene.environment=env.texture;roomEnv.dispose();pmrem.dispose();
+
+function fabricTexture(base,accent){
+ const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+ for(let i=0;i<256;i+=3){x.fillStyle=i%6===0?accent:'rgba(255,255,255,.035)';x.fillRect(i,0,1,256);x.fillRect(0,i,256,1)}
+ for(let i=0;i<1800;i++){x.fillStyle=i%2?'rgba(0,0,0,.035)':'rgba(255,255,255,.04)';x.fillRect(Math.random()*256,Math.random()*256,1.2,1.2)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
-let jacket=new THREE.Group();body.add(jacket);
-const jacketTorso=sphere(jacket,0,2.48,-.015,.51,.68,.29,blazerMat);
-const lapelL=new THREE.Mesh(new THREE.BufferGeometry(),blazerMat); // replaced during update
-const lapelR=new THREE.Mesh(new THREE.BufferGeometry(),blazerMat);jacket.add(lapelL,lapelR);
-const trouserGroup=new THREE.Group();body.add(trouserGroup);
-const shirtGroup=new THREE.Group();body.add(shirtGroup);
-const tieGroup=new THREE.Group();body.add(tieGroup);
-const detailGroup=new THREE.Group();body.add(detailGroup);
-function fabricColour(name){const map={'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42','Burgundy':'#642f3c','White poplin':'#f4f1e8','Sky blue':'#a8c3d2','Ivory':'#e8dfc9','Pale pink':'#e2c8c5','Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Black':'#222222'};return map[name]||'#172d43'}
-function clear(g){while(g.children.length){let o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
-function updateAvatar(){
- const c=state.choices;blazerMat.color.set(fabricColour(c.blazer.cloth));trouserMat.color.set(fabricColour(c.trousers.cloth));shoeMat.color.set(fabricColour(c.shoes.leather));shirtMat.color.set(fabricColour(c.shirt.cloth));tieMat.color.set(fabricColour(c.tie.cloth));
- jacket.visible=true;clear(jacket);sphere(jacket,0,2.48,-.015,.51,.68,.29,blazerMat);
- // lapels: two sculpted tapered panels
- for(let s of [-1,1]){let shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(.22,.62);shape.lineTo(.09,.82);shape.lineTo(-.06,.42);shape.closePath();let mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),blazerMat);mesh.position.set(s*.02,2.88,.275);mesh.rotation.y=s*.10;mesh.scale.x=s;mesh.castShadow=true;jacket.add(mesh)}
- // jacket sleeves over arms
- arms.forEach((a,i)=>{let s=i===0?-1:1;let sleeve=cyl(jacket,s*.55,2.47,0,.13,.105,.78,blazerMat);sleeve.rotation.z=s*-.22});
- clear(trouserGroup);for(let s of [-1,1]){let leg=cyl(trouserGroup,s*.22,1.1,0,.16,.13,1.15,trouserMat);let pleat=box(trouserGroup,s*.22,1.48,.14,.012,.48,.012,seamMat)}
- clear(shirtGroup);sphere(shirtGroup,0,2.5,.21,.23,.57,.08,shirtMat);for(let s of [-1,1]){let collar=sphere(shirtGroup,s*.1,3.02,.23,.12,.09,.07,shirtMat);collar.rotation.z=s*.35}
- clear(tieGroup);if(c.tie.style!=='No tie'){let t=cyl(tieGroup,0,2.56,.31,.045,.025,.66,tieMat);let knot=sphere(tieGroup,0,2.91,.32,.065,.07,.045,tieMat);if(c.tie.style==='Bow tie'){clear(tieGroup);sphere(tieGroup,-.09,2.92,.32,.09,.055,.035,tieMat);sphere(tieGroup,.09,2.92,.32,.09,.055,.035,tieMat);sphere(tieGroup,0,2.92,.35,.04,.04,.03,tieMat)}}
- clear(detailGroup);let bmat=mat(c.finish.button==='Brass'?'#a9854d':c.finish.button==='Mother of pearl'?'#d9d3c5':c.finish.button==='Black corozo'?'#242424':'#473a2d',.3,.4);for(let y of [2.67,2.45,2.23])sphere(detailGroup,.13,y,.29,.035,.035,.018,bmat);
- for(let s of [-1,1])for(let y of [2.18,2.12,2.06])sphere(detailGroup,s*.63,y,.02,.022,.022,.018,bmat);
- jacket.visible=state.step>=0;
+function woodTexture(){
+ const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#50382a';x.fillRect(0,0,512,256);
+ for(let i=0;i<130;i++){x.strokeStyle=i%3?'rgba(206,157,102,.10)':'rgba(15,10,8,.22)';x.lineWidth=1+Math.random()*3;x.beginPath();let y=Math.random()*256;x.moveTo(0,y);for(let a=0;a<=512;a+=32)x.lineTo(a,y+Math.sin(a*.018+i)*3+Math.random()*2);x.stroke()}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const wool=fabricTexture('#24394b','#516273'),charcoalWool=fabricTexture('#34383a','#5c6060'),linen=fabricTexture('#e8e1d5','#fff9ed'),velvet=fabricTexture('#56343a','#80545a');
+const wood=woodTexture();
+function material(color,rough=.65,metal=0,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
+const navy=material('#172e42',.82,0,{map:wool}),charcoal=material('#353a3d',.86,0,{map:charcoalWool}),cream=material('#eee7d9',.82,0,{map:linen});
+const gold=material('#b28c55',.28,.78),walnut=material('#553b2c',.48,0,{map:wood}),plaster=material('#e6dfd3',.92),leather=material('#563a2c',.38,.02),dark=material('#172630',.5),glass= new THREE.MeshPhysicalMaterial({color:'#b9c8c8',metalness:.15,roughness:.08,transmission:.28,thickness:.12,transparent:true,opacity:.65});
+scene.add(new THREE.HemisphereLight('#fff3df','#544b43',1.45));
+const sun=new THREE.DirectionalLight('#ffe5c2',3.2);sun.position.set(-6,10,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.bias=-.00018;scene.add(sun);
+const warm=new THREE.PointLight('#ffd9a8',95,18,1.8);warm.position.set(-3.8,4.5,-1);scene.add(warm);
+const cool=new THREE.PointLight('#d3e3f4',55,16,1.7);cool.position.set(5,4,1);scene.add(cool);
+function addBox(parent,x,y,z,w,h,d,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
+function addSphere(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function addCylinder(parent,x,y,z,rt,rb,h,m,segments=32){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function addGroup(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
+
+// Architecture: warm walnut, plaster, brass and a glazed street-facing wall.
+addBox(scene,0,-.18,0,28,.35,28,material('#b3a38e',.72));
+const floorInlay=material('#d8c9b2',.42,.08);for(let x=-12;x<=12;x+=2)for(let z=-12;z<=12;z+=2){addBox(scene,x,.002,z,1.94,.012,1.94,floorInlay,false)}
+addBox(scene,0,3.2,-8,16,6.4,.32,plaster);addBox(scene,-8,3.2,0,.32,6.4,16,plaster);addBox(scene,8,3.2,0,.32,6.4,16,plaster);
+addBox(scene,0,6.25,0,16,.3,16,material('#d7cfc1',.9),false);
+// Walnut feature wall and panel rhythm
+addBox(scene,0,3.1,-7.78,11.8,5.8,.12,walnut);
+for(let x=-5.6;x<=5.6;x+=.42)addBox(scene,x,3.1,-7.68,.025,5.55,.025,gold,false);
+for(let y of [.42,5.78])addBox(scene,0,y,-7.55,12,.045,.055,gold,false);
+// Brass framed street windows
+for(let x of [-6.2,-4.2,4.2,6.2]){addBox(scene,x,3.0,-7.45,1.55,4.5,.045,glass,false);addBox(scene,x-0.8,3,-7.4,.055,4.7,.08,gold,false);addBox(scene,x+.8,3,-7.4,.055,4.7,.08,gold,false)}
+addBox(scene,0,.7,-7.38,12,.06,.08,gold,false);addBox(scene,0,5.35,-7.38,12,.06,.08,gold,false);
+for(let x=-7;x<=7;x+=3.5){addBox(scene,x,3.05,-7.32,.045,4.55,.06,gold,false)}
+// Ceiling beams, coves and spotlights
+for(let x=-6;x<=6;x+=3){addBox(scene,x,6.02,0,.12,.16,15,walnut);addBox(scene,x-.12,5.91,0,.025,.04,15,gold,false)}
+for(let z of [-5,-1,3]){addBox(scene,0,5.92,z,15,.07,.08,gold,false);for(let x of [-5,0,5]){let lamp=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,.08,32),gold);lamp.position.set(x,5.78,z);scene.add(lamp);let light=new THREE.SpotLight('#ffe2bb',95,12,Math.PI/5,.55,1.4);light.position.set(x,5.6,z);light.target.position.set(x,1,z);scene.add(light,light.target)}}
+// Large tailored rug with stitched border
+const rug=material('#263d4b',.98,0,{map:fabricTexture('#263d4b','#526779')});addBox(scene,0,.035,.5,5.8,.04,8.2,rug,false);
+for(let x of [-2.75,2.75])addBox(scene,x,.06,.5,.025,.012,7.9,gold,false);
+for(let z of [-3.45,4.45])addBox(scene,0,.06,z,5.55,.012,.025,gold,false);
+// Bespoke sign, typography rendered as canvas texture
+function textPlane(text,w,h){const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,1024,256);x.fillStyle='#c6a36c';x.font='600 92px Georgia';x.textAlign='center';x.fillText(text,512,145);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t,transparent:true});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);return p}
+const sign=textPlane('ATELIER  ·  SAVILE ROW',5.1,.95);sign.position.set(0,3.85,-7.55);scene.add(sign);
+// Fitting platform
+const platform=addGroup(scene,0,0,-1.1);addCylinder(platform,0,.13,0,1.55,1.62,.25,material('#b9a17c',.32,.32));addCylinder(platform,0,.29,0,1.36,1.36,.08,gold);addCylinder(platform,0,.36,0,1.27,1.27,.08,material('#e8dfd1',.35,.08));
+// Carpet runner
+addBox(scene,0,.065,5.4,2.1,.035,5.4,material('#713e43',.95,0,{map:velvet}),false);
+for(let z=2.8;z<8;z+=.22)addBox(scene,0,.087,z,1.82,.006,.012,gold,false);
+// Clothing rails and individual hangers/garments
+const stands=[];
+function rack(x,z,title,tones){const g=addGroup(scene,x,0,z);addBox(g,0,.13,0,2.1,.22,.9,dark);addCylinder(g,-.82,.85,0,.045,.045,1.4,gold);addCylinder(g,.82,.85,0,.045,.045,1.4,gold);addBox(g,0,1.55,0,1.8,.07,.07,gold);for(let i=0;i<5;i++){let h=addGroup(g,-.72+i*.36,1.35,.02);let hanger=material('#b38f5c',.45,.35);addBox(h,0,.12,0,.22,.025,.025,hanger);let coat=addSphere(h,0,-.32,0,.16,.38,.055,material(tones[i%tones.length],.88,0,{map:i%2?charcoalWool:wool}));coat.scale.set(.19,.42,.075);addBox(h,0,-.02,.03,.025,.16,.025,hanger)}stands.push({group:g,title,x,z});return g}
+rack(-5.1,-1.4,'TROUSERS',['#28394b','#41474b','#77705f','#343a40','#5b4435']);
+rack(5.1,-1.4,'BLAZERS',['#1b2d40','#42474a','#5a4738','#243b38','#6b313c']);
+// Display table and accessories
+const table=addGroup(scene,-4.6,0,4.5);addBox(table,0,.82,0,2.5,.16,1.25,walnut);for(let x of [-1,1])for(let z of [-.42,.42])addBox(table,x,.4,z,.09,.8,.09,gold);
+for(let i=0;i<4;i++){let folded=addBox(table,-.72+i*.48,.96,0,.42,.12,.7,material(['#26394c','#45494b','#7b343f','#e5ded1'][i],.9));folded.rotation.y=.05*i}
+stands.push({group:table,title:'FINISHING',x:-4.6,z:4.5});
+// Shoe cabinet
+const shoeCab=addGroup(scene,4.6,0,4.5);addBox(shoeCab,0,.7,0,2.5,1.4,.8,walnut);for(let y of [.3,.72,1.14]){addBox(shoeCab,0,y,.42,2.35,.035,.04,gold);for(let i=0;i<3;i++){let sh=addSphere(shoeCab,-.72+i*.72,y+.16,.08,.22,.1,.42,material(i%2?'#56392b':'#202326',.24,.05));sh.rotation.y=-.15}}stands.push({group:shoeCab,title:'SHOES',x:4.6,z:4.5});
+// Lounge seating, buttoned leather sofa
+const sofa=addGroup(scene,-5.2,0,-5.2);addBox(sofa,0,.55,0,3,.32,1.05,leather);addBox(sofa,0,1.02,-.42,3,.9,.22,leather);for(let x of [-1.48,1.48]){addBox(sofa,x,.78,0,.22,.72,1.05,leather);for(let y of [.85,1.05])addSphere(sofa,x*.92,y,.13,.07,.07,.07,gold)}for(let x of [-.95,-.32,.32,.95]){addBox(sofa,x,.77,.02,.58,.08,.78,material('#674638',.34),false);for(let z of [-.25,0,.25])addSphere(sofa,x,.84,z,.025,.025,.025,gold)}
+// Ottoman and side tables
+const ott=addGroup(scene,-2.8,0,-5.1);addCylinder(ott,0,.38,0,.65,.65,.7,leather);addCylinder(ott,0,.76,0,.67,.67,.12,material('#6d4a3a',.35));
+const side=addGroup(scene,-7,0,-4.3);addCylinder(side,0,.55,0,.55,.55,.12,walnut);addCylinder(side,0,.28,0,.07,.07,.55,gold);
+// Plants in large ceramic planters
+for(let x of [-7,7]){const p=addGroup(scene,x,0,5.8);addCylinder(p,0,.42,0,.42,.34,.82,material('#9a8771',.36));for(let i=0;i<9;i++){let leaf=addSphere(p,Math.sin(i*2)*.28,1.3+Math.cos(i)*.22,Math.cos(i*2)*.24,.1,.48,.12,material('#435c49',.8));leaf.rotation.z=Math.sin(i)*.5}}
+// Full-height mirror with brass frame
+const mirror=addGroup(scene,7.15,0,-3.2);addBox(mirror,0,2.2,0,1.3,4.3,.12,gold);addBox(mirror,0,2.2,.08,1.17,4.12,.035,new THREE.MeshPhysicalMaterial({color:'#b5c2c3',metalness:.92,roughness:.08,clearcoat:1}));
+// Fitting model: free CC0 GLB; local procedural tailoring figure remains the controllable player.
+const loader=new GLTFLoader();loader.load('https://mint.gg/free-3d-models/download/realistic-human.glb',gltf=>{
+ const model=gltf.scene;const box3=new THREE.Box3().setFromObject(model);const size=box3.getSize(new THREE.Vector3());const scale=1.82/size.y;model.scale.setScalar(scale);const center=box3.getCenter(new THREE.Vector3());model.position.set(0,.42,-1.05);model.position.x-=center.x*scale;model.position.z-=center.z*scale;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.48,o.material.roughness??.7)}}});platform.add(model);window.__atelierModelLoaded=true;
+},undefined,err=>{console.warn('Optional CC0 fitting model could not load; procedural fitting figure remains active.',err)});
+
+// Controllable tailor mannequin, built with smoother sculpted volumes and fabric surface detail.
+const avatar=addGroup(scene,0,0,2.7),body=addGroup(avatar);const skin=material('#b98261',.62),hair=material('#282321',.8),shirtMat=material('#eee8dc',.8,0,{map:linen}),blazerMat=material('#172d43',.88,0,{map:wool}),trouserMat=material('#172d43',.9,0,{map:wool}),shoeMat=material('#211e1c',.24,.08),tieMat=material('#713342',.42,0,{map:velvet}),buttonMat=gold;
+function capsule(parent,a,b,r1,r2,m){const d=new THREE.Vector3().subVectors(b,a),mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),24,1),m);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function lathe(parent,points,m,x=0,y=0,z=0){const geo=new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(p[0],p[1])),48);const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+const torso=lathe(body,[[.23,1.82],[.31,1.95],[.38,2.2],[.43,2.55],[.49,2.78],[.42,2.92],[.22,3.0]],shirtMat,0,0,0);
+addCylinder(body,0,3.12,0,.115,.12,.24,skin);
+addSphere(body,0,3.48,0,.265,.34,.245,skin);addSphere(body,0,3.72,-.015,.275,.16,.25,hair);
+addSphere(body,-.27,3.47,0,.052,.095,.07,skin);addSphere(body,.27,3.47,0,.052,.095,.07,skin);
+addSphere(body,-.1,3.51,.225,.023,.022,.014,hair);addSphere(body,.1,3.51,.225,.023,.022,.014,hair);addSphere(body,0,3.4,.245,.035,.02,.025,skin);
+const arms=[],legs=[],jacket=new THREE.Group();body.add(jacket);const trousers=new THREE.Group();body.add(trousers);const shirt=new THREE.Group();body.add(shirt);const tie=new THREE.Group();body.add(tie);const details=new THREE.Group();body.add(details);
+for(let s of [-1,1]){const arm=addGroup(body,s*.47,2.82,0);capsule(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.14,-.76,.01),.135,.105,skin);addSphere(arm,s*.14,-.83,.025,.105,.13,.09,skin);arms.push(arm);const leg=addGroup(body,s*.22,1.72,0);capsule(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-1.22,.03),.16,.125,skin);addSphere(leg,0,-1.23,.12,.14,.11,.26,shoeMat);legs.push(leg)}
+function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
+function colour(name){const map={'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42','Burgundy':'#642f3c','White poplin':'#f4f1e8','Sky blue':'#a8c3d2','Ivory':'#e8dfc9','Pale pink':'#e2c8c5','Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Black calf':'#211f1e','Dark brown':'#4c3025','Tan':'#a66c3e','Oxblood':'#542a2c'};return map[name]||'#172d43'}
+function updateAvatar(){const c=state.choices;blazerMat.color.set(colour(c.blazer.cloth));trouserMat.color.set(colour(c.trousers.cloth));shoeMat.color.set(colour(c.shoes.leather));shirtMat.color.set(colour(c.shirt.cloth));tieMat.color.set(colour(c.tie.cloth));
+ clearGroup(jacket);lathe(jacket,[[.28,1.85],[.34,1.98],[.4,2.22],[.45,2.56],[.52,2.79],[.45,2.93],[.24,3.0]],blazerMat);
+ for(let s of [-1,1]){let arm=addGroup(jacket,s*.47,2.83,0);capsule(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.14,-.76,.015),.15,.11,blazerMat);addCylinder(arm,s*.14,-.72,.01,.113,.112,.11,shirtMat)}
+ // structured lapels with raised piping
+ for(let s of [-1,1]){const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(.2,.58);shape.lineTo(.1,.82);shape.lineTo(-.07,.45);shape.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),blazerMat);mesh.position.set(s*.035,2.83,.36);mesh.scale.x=s;mesh.castShadow=true;jacket.add(mesh);const edge=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(s*.04,2.84,.375),new THREE.Vector3(s*.14,3.1,.375),new THREE.Vector3(s*.2,3.38,.375)]),16,.008,6,false),gold);jacket.add(edge)}
+ clearGroup(trousers);for(let s of [-1,1]){lathe(trousers,[[.12,.12],[.13,.5],[.15,1.0],[.17,1.78]],trouserMat,s*.22,0,0);addSphere(trousers,s*.22,.1,.13,.14,.11,.27,shoeMat)}
+ clearGroup(shirt);addSphere(shirt,0,2.47,.27,.2,.48,.075,shirtMat);for(let s of [-1,1]){const collar=addSphere(shirt,s*.105,2.99,.29,.12,.09,.065,shirtMat);collar.rotation.z=s*.35}
+ clearGroup(tie);if(c.tie.style!=='No tie'){if(c.tie.style==='Bow tie'){addSphere(tie,-.09,2.94,.36,.09,.055,.035,tieMat);addSphere(tie,.09,2.94,.36,.09,.055,.035,tieMat)}else{addCylinder(tie,0,2.61,.36,.042,.025,.62,tieMat);addSphere(tie,0,2.93,.36,.06,.07,.04,tieMat)}}
+ clearGroup(details);for(let y of [2.68,2.43,2.18])addSphere(details,.15,y,.34,.032,.032,.018,buttonMat);for(let s of [-1,1]){addSphere(details,s*.39,2.34,.25,.055,.025,.015,buttonMat);addSphere(details,s*.4,2.2,.25,.055,.025,.015,buttonMat)}
 }
 updateAvatar();
-const stands=[];
-function rack(x,z,title,colour){let group=new THREE.Group();group.position.set(x,0,z);scene.add(group);box(group,0,.12,0,1.6,.22,.7,darkMat);box(group,0,1.9,0,1.35,.08,.08,goldMat);for(let i=0;i<3;i++){let h=new THREE.Group();h.position.set(-.45+i*.45,1.3,.05);group.add(h);let cm=mat(colour,.8);let g=sphere(h,0,0,0,.18,.4,.1,cm);g.rotation.z=.1;box(h,0,.39,0,.32,.04,.06,goldMat)}let plaque=box(group,0,.35,.37,.9,.24,.025,darkMat);stands.push({group,title,x,z});return group}
-rack(-4.6,-1.5,'TROUSERS','#4c5360');rack(4.6,-1.5,'BLAZERS','#263c50');
-function shoeDisplay(){let g=new THREE.Group();g.position.set(0,0,-3.5);scene.add(g);box(g,0,.35,0,2.3,.7,1.15,mat('#d5c9b6'));for(let i=0;i<4;i++){let sh=sphere(g,-.72+i*.48,.8,0,.22,.11,.42,mat(i%2?'#5a382a':'#222222',.3));sh.rotation.y=-.15}stands.push({group:g,title:'SHOES',x:0,z:-3.5})}shoeDisplay();
-function frontDisplay(x,z,title){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.5,0,1.6,1,.5,mat('#d8cdbb'));box(g,0,1.1,0,1.4,.08,.4,goldMat);for(let i=0;i<5;i++)sphere(g,-.5+i*.25,1.2,.1,.05,.05,.04,mat('#6d4d36'));stands.push({group:g,title,x,z})}
-frontDisplay(-3.2,4,'BUTTONS');frontDisplay(3.2,4,'TIES');
-// plants and furniture
-for(let x of [-6,6]){cyl(scene,x,.6,-5,.32,.4,1.2,mat('#8d7155'));for(let i=0;i<7;i++){let leaf=sphere(scene,x+Math.sin(i)*.3,1.4+Math.cos(i*2)*.35,-5+Math.cos(i)*.25,.12,.42,.12,mat('#52634e'));leaf.rotation.z=Math.sin(i)*.5}}
-for(let z of [-5,0,5]){box(scene,-6.75,2,z,.05,1.2,.05,goldMat)}
-// interaction + smooth third person motion
+stands.push({title:'BLAZERS',x:5.1,z:-1.4},{title:'TROUSERS',x:-5.1,z:-1.4},{title:'SHOES',x:4.6,z:4.5},{title:'TIES',x:5.1,z:-1.4},{title:'BUTTONS',x:-4.6,z:4.5});
+
+// Smooth third-person movement, with bounded walkable salon and pointer-drag look.
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let yaw=0,drag=false,lastX=0;canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
-function interact(){let nearest=stands.map(s=>({...s,d:Math.hypot(avatar.position.x-s.x,avatar.position.z-s.z)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4){let map={'BLAZERS':0,'TROUSERS':1,'SHOES':2,'TIES':4,'BUTTONS':5};state.step=map[nearest.title]??state.step;renderOptions();renderSteps();toast('Browsing '+nearest.title.toLowerCase())}else toast('Walk closer to a display to browse')}
+let yaw=0,drag=false,lastX=0;canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
+function interact(){const nearest=stands.map(s=>({...s,d:Math.hypot(avatar.position.x-s.x,avatar.position.z-s.z)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.5){const map={BLAZERS:0,TROUSERS:1,SHOES:2,TIES:4,BUTTONS:5,FINISHING:5};state.step=map[nearest.title]??state.step;renderOptions();renderSteps();toast('Browsing '+nearest.title.toLowerCase())}else toast('Walk closer to a display to browse')}
 let clock=new THREE.Clock(),walkTime=0;
-function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let moving=false;let speed=keys.shift?4.5:2.4;let forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));let right=new THREE.Vector3(forward.z,0,-forward.x);if(keys.w||keys.arrowup){avatar.position.addScaledVector(forward,-speed*dt);moving=true}if(keys.s||keys.arrowdown){avatar.position.addScaledVector(forward,speed*dt);moving=true}if(keys.a||keys.arrowleft){avatar.position.addScaledVector(right,-speed*dt);moving=true}if(keys.d||keys.arrowright){avatar.position.addScaledVector(right,speed*dt);moving=true}avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-5.8,5.8);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-5.8,6.2);if(moving){avatar.rotation.y=yaw;walkTime+=dt*speed*2;arms.forEach((a,i)=>a.rotation.x=Math.sin(walkTime+(i?Math.PI:0))*.45);legs.forEach((a,i)=>a.rotation.x=Math.sin(walkTime+(i?Math.PI:0))*.5)}else{arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt));legs.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt))}
- let target=new THREE.Vector3(avatar.position.x,2.25,avatar.position.z);let camPos=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*5,3.15,avatar.position.z+Math.cos(yaw)*5);camera.position.lerp(camPos,.07);camera.lookAt(target);
- renderer.render(scene,camera)}animate();
+function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const speed=keys.shift?4.2:2.25;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);let moving=false;
+ if(keys.w||keys.arrowup){avatar.position.addScaledVector(forward,-speed*dt);moving=true}if(keys.s||keys.arrowdown){avatar.position.addScaledVector(forward,speed*dt);moving=true}if(keys.a||keys.arrowleft){avatar.position.addScaledVector(right,-speed*dt);moving=true}if(keys.d||keys.arrowright){avatar.position.addScaledVector(right,speed*dt);moving=true}
+ avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-6.4,6.4);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-6.2,6.6);
+ if(moving){avatar.rotation.y=yaw;walkTime+=dt*speed*2;arms.forEach((a,i)=>a.rotation.x=Math.sin(walkTime+(i?Math.PI:0))*.36);legs.forEach((a,i)=>a.rotation.x=Math.sin(walkTime+(i?Math.PI:0))*.42)}else{arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt));legs.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt))}
+ const target=new THREE.Vector3(avatar.position.x,2.15,avatar.position.z);const desired=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*4.8,3.05,avatar.position.z+Math.cos(yaw)*4.8);camera.position.lerp(desired,1-Math.exp(-5*dt));camera.lookAt(target);
+ renderer.render(scene,camera)}
+animate();
 renderOptions();renderSteps();renderSummary();
 </script></body></html>
