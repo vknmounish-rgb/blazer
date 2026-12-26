@@ -126,26 +126,26 @@ function addGroup(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x
 // Architecture: warm walnut, plaster, brass and a glazed street-facing wall.
 addBox(scene,0,-.18,0,28,.35,28,material('#b3a38e',.72));
 const floorInlay=material('#d8c9b2',.42,.08);for(let x=-12;x<=12;x+=2)for(let z=-12;z<=12;z+=2){addBox(scene,x,.002,z,1.94,.012,1.94,floorInlay,false)}
-addBox(scene,0,3.2,-8,16,6.4,.32,plaster);addBox(scene,-8,3.2,0,.32,6.4,16,plaster);addBox(scene,8,3.2,0,.32,6.4,16,plaster);
-addBox(scene,0,6.25,0,16,.3,16,material('#d7cfc1',.9),false);
+addBox(scene,0,3.2,-14,28,6.4,.32,plaster);addBox(scene,-14,3.2,0,.32,6.4,28,plaster);addBox(scene,14,3.2,0,.32,6.4,28,plaster);
+addBox(scene,0,6.25,0,28,.3,28,material('#d7cfc1',.9),false);
 // Walnut feature wall and panel rhythm
-addBox(scene,0,3.1,-7.78,11.8,5.8,.12,walnut);
-for(let x=-5.6;x<=5.6;x+=.42)addBox(scene,x,3.1,-7.68,.025,5.55,.025,gold,false);
-for(let y of [.42,5.78])addBox(scene,0,y,-7.55,12,.045,.055,gold,false);
+addBox(scene,0,3.1,-13.78,11.8,5.8,.12,walnut);
+for(let x=-5.6;x<=5.6;x+=.42)addBox(scene,x,3.1,-13.68,.025,5.55,.025,gold,false);
+for(let y of [.42,5.78])addBox(scene,0,y,-13.55,12,.045,.055,gold,false);
 // Brass framed street windows
-for(let x of [-6.2,-4.2,4.2,6.2]){addBox(scene,x,3.0,-7.45,1.55,4.5,.045,glass,false);addBox(scene,x-0.8,3,-7.4,.055,4.7,.08,gold,false);addBox(scene,x+.8,3,-7.4,.055,4.7,.08,gold,false)}
-addBox(scene,0,.7,-7.38,12,.06,.08,gold,false);addBox(scene,0,5.35,-7.38,12,.06,.08,gold,false);
-for(let x=-7;x<=7;x+=3.5){addBox(scene,x,3.05,-7.32,.045,4.55,.06,gold,false)}
+for(let x of [-6.2,-4.2,4.2,6.2]){addBox(scene,x,3.0,-13.45,1.55,4.5,.045,glass,false);addBox(scene,x-0.8,3,-13.4,.055,4.7,.08,gold,false);addBox(scene,x+.8,3,-13.4,.055,4.7,.08,gold,false)}
+addBox(scene,0,.7,-13.38,12,.06,.08,gold,false);addBox(scene,0,5.35,-13.38,12,.06,.08,gold,false);
+for(let x=-7;x<=7;x+=3.5){addBox(scene,x,3.05,-13.32,.045,4.55,.06,gold,false)}
 // Ceiling beams, coves and spotlights
-for(let x=-6;x<=6;x+=3){addBox(scene,x,6.02,0,.12,.16,15,walnut);addBox(scene,x-.12,5.91,0,.025,.04,15,gold,false)}
-for(let z of [-5,-1,3]){addBox(scene,0,5.92,z,15,.07,.08,gold,false);for(let x of [-5,0,5]){let lamp=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,.08,32),gold);lamp.position.set(x,5.78,z);scene.add(lamp);let light=new THREE.SpotLight('#ffe2bb',95,12,Math.PI/5,.55,1.4);light.position.set(x,5.6,z);light.target.position.set(x,1,z);scene.add(light,light.target)}}
+for(let x=-12;x<=12;x+=3){addBox(scene,x,6.02,0,.12,.16,27,walnut);addBox(scene,x-.12,5.91,0,.025,.04,27,gold,false)}
+for(let z of [-11,-5,1,7]){addBox(scene,0,5.92,z,27,.07,.08,gold,false);for(let x of [-5,0,5]){let lamp=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,.08,32),gold);lamp.position.set(x,5.78,z);scene.add(lamp);let light=new THREE.SpotLight('#ffe2bb',95,12,Math.PI/5,.55,1.4);light.position.set(x,5.6,z);light.target.position.set(x,1,z);scene.add(light,light.target)}}
 // Large tailored rug with stitched border
 const rug=material('#263d4b',.98,0,{map:fabricTexture('#263d4b','#526779')});addBox(scene,0,.035,.5,5.8,.04,8.2,rug,false);
 for(let x of [-2.75,2.75])addBox(scene,x,.06,.5,.025,.012,7.9,gold,false);
 for(let z of [-3.45,4.45])addBox(scene,0,.06,z,5.55,.012,.025,gold,false);
 // Bespoke sign, typography rendered as canvas texture
 function textPlane(text,w,h){const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,1024,256);x.fillStyle='#c6a36c';x.font='600 92px Georgia';x.textAlign='center';x.fillText(text,512,145);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t,transparent:true});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);return p}
-const sign=textPlane('ATELIER  ·  SAVILE ROW',5.1,.95);sign.position.set(0,3.85,-7.55);scene.add(sign);
+const sign=textPlane('ATELIER  ·  SAVILE ROW',5.1,.95);sign.position.set(0,3.85,-13.55);scene.add(sign);
 // Fitting platform
 const platform=addGroup(scene,0,0,-1.1);addCylinder(platform,0,.13,0,1.55,1.62,.25,material('#b9a17c',.32,.32));addCylinder(platform,0,.29,0,1.36,1.36,.08,gold);addCylinder(platform,0,.36,0,1.27,1.27,.08,material('#e8dfd1',.35,.08));
 // Carpet runner
@@ -156,6 +156,8 @@ const stands=[];
 function rack(x,z,title,tones){const g=addGroup(scene,x,0,z);addBox(g,0,.13,0,2.1,.22,.9,dark);addCylinder(g,-.82,.85,0,.045,.045,1.4,gold);addCylinder(g,.82,.85,0,.045,.045,1.4,gold);addBox(g,0,1.55,0,1.8,.07,.07,gold);for(let i=0;i<5;i++){let h=addGroup(g,-.72+i*.36,1.35,.02);let hanger=material('#b38f5c',.45,.35);addBox(h,0,.12,0,.22,.025,.025,hanger);let coat=addSphere(h,0,-.32,0,.16,.38,.055,material(tones[i%tones.length],.88,0,{map:i%2?charcoalWool:wool}));coat.scale.set(.19,.42,.075);addBox(h,0,-.02,.03,.025,.16,.025,hanger)}stands.push({group:g,title,x,z});return g}
 rack(-5.1,-1.4,'TROUSERS',['#28394b','#41474b','#77705f','#343a40','#5b4435']);
 rack(5.1,-1.4,'BLAZERS',['#1b2d40','#42474a','#5a4738','#243b38','#6b313c']);
+rack(-9.4,-2.0,'SHIRTS',['#f0eee6','#a8c3d2','#d9d1c3','#e2c8c5','#f8f5ec']);
+rack(9.4,-2.0,'COATS',['#252c32','#6a5544','#343f3a','#6b313c','#8c806c']);
 // Display table and accessories
 const table=addGroup(scene,-4.6,0,4.5);addBox(table,0,.82,0,2.5,.16,1.25,walnut);for(let x of [-1,1])for(let z of [-.42,.42])addBox(table,x,.4,z,.09,.8,.09,gold);
 for(let i=0;i<4;i++){let folded=addBox(table,-.72+i*.48,.96,0,.42,.12,.7,material(['#26394c','#45494b','#7b343f','#e5ded1'][i],.9));folded.rotation.y=.05*i}
@@ -233,7 +235,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  desiredVelocity.multiplyScalar(speed);
  velocity.lerp(desiredVelocity,1-Math.exp(-(desiredVelocity.lengthSq()>0?9:12)*dt));
  avatar.position.addScaledVector(velocity,dt);
- avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-6.4,6.4);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-6.2,6.6);
+ avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-12.4,12.4);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-12.4,12.4);
  const actualSpeed=velocity.length(),moving=actualSpeed>.12;walkBlend=THREE.MathUtils.damp(walkBlend,moving?Math.min(1,actualSpeed/2.0):0,10,dt);
  if(moving){avatar.rotation.y=THREE.MathUtils.dampAngle(avatar.rotation.y,yaw,10,dt);walkTime+=dt*(5.2+actualSpeed*1.6)}
  const stride=Math.sin(walkTime),opposite=Math.sin(walkTime+Math.PI);
