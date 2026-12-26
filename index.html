@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b25">
+<title>ATELIER — The 3D Tailoring House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15232c;--muted:#73808a;--gold:#c4a16a;--cream:#f4f0e8;--paper:#fbfaf7;--line:#e7e0d5;--navy:#152b3a;--shadow:0 18px 55px #10202d18}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--ink)}button{font:inherit;cursor:pointer}#app{height:100%;display:grid;grid-template-rows:72px 1fr}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#fbfaf7;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:35px;height:35px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:'Playfair Display';font-size:20px}.brandname{font-family:'Playfair Display';font-size:19px;letter-spacing:3px}.brandtag{font-size:9px;letter-spacing:2px;color:#8b8b82;margin-top:2px}
+.topnav{display:flex;gap:28px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#75818a}.topnav span:first-child{color:var(--gold)}
+.header-right{display:flex;align-items:center;gap:16px}.visit{font-size:10px;letter-spacing:1.5px;color:#78838a}.bag{border:1px solid var(--line);padding:10px 14px;background:white;font-size:11px;letter-spacing:1px}.bag b{color:var(--gold);margin-left:7px}
+main{min-height:0;display:grid;grid-template-columns:310px 1fr 300px;position:relative}
+.leftpanel,.rightpanel{background:var(--paper);z-index:3;overflow:auto}.leftpanel{border-right:1px solid var(--line);padding:26px 24px}.rightpanel{border-left:1px solid var(--line);padding:24px 22px}
+.eyebrow{font-size:9px;letter-spacing:2.3px;text-transform:uppercase;color:var(--gold);font-weight:700}.serif{font-family:'Playfair Display',serif}
+h1{font:600 29px/1.08 'Playfair Display';margin:10px 0 10px;letter-spacing:-.5px}.intro{font-size:11px;line-height:1.7;color:#77818a;margin:0 0 22px}
+.progress{display:flex;gap:5px;margin:17px 0 21px}.progress i{height:3px;background:#e8e3da;flex:1}.progress i.active{background:var(--gold)}
+.steps{display:grid;gap:5px;margin-bottom:22px}.step{display:flex;align-items:center;gap:12px;padding:10px 9px;border:1px solid transparent;background:transparent;text-align:left;color:#7c858a}.step.active{background:#f4f0e8;border-color:#e9dfcf;color:var(--ink)}.step.done .num{background:var(--gold);color:white}.num{width:25px;height:25px;border:1px solid #ded8ce;display:grid;place-items:center;border-radius:50%;font-size:10px}.step strong{display:block;font-size:11px;font-weight:600}.step small{display:block;font-size:9px;color:#929a9e;margin-top:2px}
+.rule{height:1px;background:var(--line);margin:18px 0}.fieldlabel{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#838d92;margin:17px 0 9px}.choices{display:flex;flex-wrap:wrap;gap:7px}.choice{border:1px solid #e4ded4;background:white;padding:9px 11px;font-size:10px;color:#59646b;transition:.2s}.choice:hover{border-color:var(--gold)}.choice.selected{background:var(--navy);border-color:var(--navy);color:white}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:25px;height:25px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #d9d3ca;position:relative}.swatch.selected{box-shadow:0 0 0 2px var(--gold)}.swatch.selected:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:11px;text-shadow:0 1px 3px #000}
+.action{width:100%;padding:14px 16px;background:var(--navy);color:white;border:0;font-size:10px;letter-spacing:1.7px;text-transform:uppercase;margin-top:19px;transition:.2s}.action:hover{background:#25465a;transform:translateY(-1px)}.secondary{background:transparent;border:1px solid var(--line);color:var(--ink);margin-top:8px}.secondary:hover{background:#f4f0e8;color:var(--ink)}
+.scene{position:relative;min-width:0;min-height:0;background:#d8d0c1;overflow:hidden}#world{display:block;width:100%;height:100%;outline:none}
+.scene-top{position:absolute;top:19px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.scene-label{background:#fffdf8e8;padding:11px 14px;box-shadow:0 5px 20px #1a263012}.scene-label strong{display:block;font:600 14px 'Playfair Display'}.scene-label small{font-size:8px;letter-spacing:1.6px;color:#8a8e8b}.scene-hint{background:#182c39d9;color:#fff;padding:10px 13px;font-size:9px;letter-spacing:.8px}
+.controls{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#fffdf0e8;padding:8px 13px;border:1px solid #fff;box-shadow:0 6px 22px #14202b1a;white-space:nowrap;font-size:9px;color:#67737a}.key{border:1px solid #d9d2c6;background:white;padding:4px 7px;font-weight:700;color:#36444d}
+.righttitle{font:600 22px 'Playfair Display';margin:8px 0 4px}.rightsub{font-size:10px;color:#879097;line-height:1.6}.lookcard{border:1px solid var(--line);background:white;padding:14px;margin-top:16px}.lookrow{display:flex;justify-content:space-between;font-size:10px;padding:8px 0;border-bottom:1px solid #f0ece5}.lookrow:last-child{border:0}.lookrow span{color:#8a9296}.lookrow b{font-weight:600}
+.preview{height:120px;background:linear-gradient(145deg,#e7e0d4,#f7f4ed);margin:14px 0;display:grid;place-items:center;position:relative;overflow:hidden}.preview:before{content:'ATELIER';font:600 32px 'Playfair Display';letter-spacing:5px;color:#d3c9b8}
+.price{display:flex;align-items:end;justify-content:space-between;margin-top:15px}.price small{font-size:9px;color:#92999b}.price strong{font:600 24px 'Playfair Display'}
+.notice{font-size:9px;line-height:1.6;color:#92999b;margin-top:14px}
+.toast{position:absolute;left:50%;bottom:62px;transform:translate(-50%,15px);opacity:0;background:#172d3a;color:white;padding:12px 18px;font-size:10px;letter-spacing:.5px;transition:.25s;pointer-events:none;z-index:8}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:absolute;inset:0;background:#14222d80;display:none;place-items:center;z-index:10}.modal.open{display:grid}.modalbox{width:min(430px,90%);background:var(--paper);padding:30px;box-shadow:var(--shadow)}.modalbox h2{font:600 26px 'Playfair Display';margin:8px 0}.modalbox p{font-size:11px;color:#7a858a;line-height:1.7}.modalactions{display:flex;gap:9px}.modalactions button{flex:1}
+@media(max-width:1100px){main{grid-template-columns:270px 1fr}.rightpanel{display:none}}@media(max-width:720px){#app{grid-template-rows:60px 1fr}header{padding:0 14px}.topnav,.visit{display:none}main{grid-template-columns:1fr;grid-template-rows:1fr}.leftpanel,.rightpanel{display:none}.scene{grid-row:1}.scene-top{top:10px}.scene-hint{display:none}.controls{font-size:8px;bottom:12px}.brandname{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand"><div class="brandmark">A</div><div><div class="brandname">ATELIER</div><div class="brandtag">THE MODERN TAILORING HOUSE</div></div></div><nav class="topnav"><span>THE HOUSE</span><span>MADE TO MEASURE</span><span>COLLECTIONS</span></nav><div class="header-right"><span class="visit">PRIVATE FITTING EXPERIENCE</span><button class="bag" id="bagBtn">YOUR LOOK <b id="bagCount">0</b></button></div></header>
+<main>
+<aside class="leftpanel"><div class="eyebrow">Personal tailoring · 01 / 06</div><h1>Build your<br><em>signature look.</em></h1><p class="intro">Choose every detail. Move through the atelier and see your outfit take shape in real time.</p>
+<div class="progress" id="progress"><i class="active"></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="steps" id="steps">
+<button class="step active" data-step="0"><span class="num">01</span><span><strong>The blazer</strong><small>Silhouette, lapel & cloth</small></span></button>
+<button class="step" data-step="1"><span class="num">02</span><span><strong>The trousers</strong><small>Cut, rise & finish</small></span></button>
+<button class="step" data-step="2"><span class="num">03</span><span><strong>The shoes</strong><small>Shape, leather & sole</small></span></button>
+<button class="step" data-step="3"><span class="num">04</span><span><strong>The shirt</strong><small>Collar, cloth & cuffs</small></span></button>
+<button class="step" data-step="4"><span class="num">05</span><span><strong>The tie</strong><small>Silk, knot & pattern</small></span></button>
+<button class="step" data-step="5"><span class="num">06</span><span><strong>The finishing</strong><small>Buttons & small details</small></span></button>
+</div><div class="rule"></div><div id="options"></div><button class="action" id="nextBtn">NEXT: TROUSERS →</button><button class="action secondary" id="walkBtn">EXPLORE THE ATELIER</button>
+</aside>
+<section class="scene"><canvas id="world"></canvas><div class="scene-top"><div class="scene-label"><strong>THE FITTING SALON</strong><small>NO. 01 — SAVILE ROW COLLECTION</small></div><div class="scene-hint">WALK TO A DISPLAY · PRESS E TO INTERACT</div></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> MOVE <span style="margin-left:8px" class="key">MOUSE</span> LOOK <span style="margin-left:8px" class="key">SHIFT</span> WALK FASTER</div><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="modalbox"><div class="eyebrow">Your personal commission</div><h2>Your look, made yours.</h2><p id="modalText">Your selections are saved in this session. This is a visual concept shop; checkout and payment are not connected yet.</p><div class="modalactions"><button class="action secondary" id="closeModal">KEEP EXPLORING</button><button class="action" id="confirmLook">SAVE MY LOOK</button></div></div></div></section>
+<aside class="rightpanel"><div class="eyebrow">Your commission</div><div class="righttitle">The lookbook</div><p class="rightsub">A live record of your choices, styled to your taste.</p><div class="preview"></div><div id="summary"></div><div class="price"><div><small>ESTIMATED LOOK PRICE</small><br><strong id="total">£0</strong></div><small>ILLUSTRATIVE PRICES</small></div><button class="action" id="reviewBtn">REVIEW YOUR LOOK</button><p class="notice">Made-to-measure prices are indicative only. Final fit, fabric availability and tailoring are confirmed at consultation.</p></aside>
+</main></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=s=>document.querySelector(s);
+const state={step:0,bag:[],walk:false,choices:{
+blazer:{style:'Single breasted',lapel:'Notch lapel',cloth:'Midnight navy',pattern:'Plain',buttons:'Horn',price:395},
+trousers:{cut:'Slim tailored',cloth:'Midnight navy',waist:'Mid rise',price:145},
+shoes:{style:'Oxford',leather:'Black calf',sole:'Leather',price:185},
+shirt:{collar:'Cutaway',cloth:'White poplin',cuff:'Double cuff',price:85},
+tie:{style:'Classic tie',cloth:'Burgundy silk',pattern:'Plain',price:65},
+finish:{button:'Dark horn',pocket:'White linen',monogram:'None',price:25}
+}};
+const steps=['blazer','trousers','shoes','shirt','tie','finish'];
+const data={
+blazer:{title:'The blazer',groups:[['Silhouette','style',['Single breasted','Double breasted','One button']],['Lapel','lapel',['Notch lapel','Peak lapel','Shawl lapel']],['Cloth colour','cloth',['Midnight navy','Charcoal','Black','Camel','Olive','Burgundy']],['Weave','pattern',['Plain','Fine texture','Pinstripe','Windowpane']]],swatches:{cloth:{'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42','Burgundy':'#642f3c'}},price:395},
+trousers:{title:'The trousers',groups:[['Cut','cut',['Slim tailored','Straight','Wide leg','Tapered']],['Cloth colour','cloth',['Midnight navy','Charcoal','Black','Camel','Olive']],['Rise','waist',['Low rise','Mid rise','High rise']]],swatches:{cloth:{'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42'}},price:145},
+shoes:{title:'The shoes',groups:[['Silhouette','style',['Oxford','Derby','Loafer','Monk strap','Chelsea boot']],['Leather','leather',['Black calf','Dark brown','Tan','Oxblood']],['Sole','sole',['Leather','Rubber','Dainite'] ]],swatches:{leather:{'Black calf':'#211f1e','Dark brown':'#4c3025','Tan':'#a66c3e','Oxblood':'#542a2c'}},price:185},
+shirt:{title:'The shirt',groups:[['Collar','collar',['Cutaway','Spread','Button down','Point']],['Cloth','cloth',['White poplin','Sky blue','Ivory','Pale pink']],['Cuff','cuff',['Double cuff','Button cuff','Convertible']]],swatches:{cloth:{'White poplin':'#f4f1e8','Sky blue':'#a8c3d2','Ivory':'#e8dfc9','Pale pink':'#e2c8c5'}},price:85},
+tie:{title:'The tie',groups:[['Shape','style',['Classic tie','Slim tie','Bow tie','No tie']],['Silk colour','cloth',['Burgundy silk','Navy silk','Forest green','Champagne','Black']],['Pattern','pattern',['Plain','Repp stripe','Micro dot','Paisley']]],swatches:{cloth:{'Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Black':'#222222'}},price:65},
+finish:{title:'The finishing touches',groups:[['Button finish','button',['Dark horn','Brass','Mother of pearl','Black corozo']],['Pocket square','pocket',['White linen','Burgundy silk','Navy edge','None']],['Monogram','monogram',['None','Inside jacket','Cuff initials']]],swatches:{button:{'Dark horn':'#473a2d','Brass':'#a9854d','Mother of pearl':'#d9d3c5','Black corozo':'#242424'}},price:25}
+};
+function renderOptions(){const key=steps[state.step],cfg=data[key],current=state.choices[key];$('#options').innerHTML='<div class="eyebrow">Step '+String(state.step+1).padStart(2,'0')+' · '+cfg.title+'</div>'+cfg.groups.map(([label,prop,vals])=>'<div class="fieldlabel">'+label+'</div>'+(cfg.swatches[prop]?'<div class="swatches">'+vals.map(v=>'<button class="swatch '+(current[prop]===v?'selected':'')+'" title="'+v+'" aria-label="'+v+'" data-prop="'+prop+'" data-val="'+v+'" style="background:'+cfg.swatches[prop][v]+'"></button>').join('')+'</div>':'<div class="choices">'+vals.map(v=>'<button class="choice '+(current[prop]===v?'selected':'')+'" data-prop="'+prop+'" data-val="'+v+'">'+v+'</button>').join('')+'</div>')).join('')+'<div class="notice">Every choice updates the 3D fitting model immediately.</div>';$('#options').querySelectorAll('[data-prop]').forEach(b=>b.onclick=()=>{current[b.dataset.prop]=b.dataset.val;renderOptions();updateAvatar();renderSummary()})}
+function renderSteps(){document.querySelectorAll('.step').forEach((b,i)=>{b.classList.toggle('active',i===state.step);b.classList.toggle('done',i<state.step);b.querySelector('.num').textContent=i<state.step?'✓':String(i+1).padStart(2,'0')});$('#progress').innerHTML=steps.map((_,i)=>'<i class="'+(i<=state.step?'active':'')+'"></i>').join('');$('#nextBtn').textContent=state.step===5?'REVIEW YOUR LOOK →':'NEXT: '+data[steps[state.step+1]].title.toUpperCase()+' →';}
+function renderSummary(){const labels=['blazer','trousers','shoes','shirt','tie','finish'];$('#summary').innerHTML=labels.map(k=>{let c=state.choices[k],v=Object.values(c).filter(x=>typeof x==='string').slice(0,2).join(' · ');return '<div class="lookrow"><span>'+data[k].title+'</span><b>'+v+'</b></div>'}).join('');let total=Object.values(state.choices).reduce((s,c)=>s+c.price,0);$('#total').textContent='£'+total.toLocaleString('en-GB');$('#bagCount').textContent=state.bag.length}
+function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+$('#nextBtn').onclick=()=>{if(state.step<5){state.step++;renderOptions();renderSteps();toast(data[steps[state.step]].title+' selected')}else openReview()};
+document.querySelectorAll('.step').forEach(b=>b.onclick=()=>{state.step=+b.dataset.step;renderOptions();renderSteps()});
+$('#reviewBtn').onclick=openReview;$('#bagBtn').onclick=openReview;$('#closeModal').onclick=()=>$('#modal').classList.remove('open');
+$('#confirmLook').onclick=()=>{state.bag.push(JSON.parse(JSON.stringify(state.choices)));$('#modal').classList.remove('open');renderSummary();toast('Your look has been saved to your session')};
+function openReview(){$('#modalText').textContent='Your outfit is currently estimated at '+$('#total').textContent+'. This demo saves your selections locally for this session. No payment is taken and no order is sent.';$('#modal').classList.add('open')}
+$('#walkBtn').onclick=()=>{state.walk=!state.walk;toast(state.walk?'Explore mode: use WASD to walk around':'Fitting mode: choose your next garment')};
+
+// 3D atelier
+const canvas=$('#world'),scene=new THREE.Scene();scene.background=new THREE.Color('#d8d0c1');scene.fog=new THREE.Fog('#d8d0c1',17,48);
+const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,3.2,8);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+scene.add(new THREE.HemisphereLight(0xfff3df,0x6c6a66,2.1));
+const keyLight=new THREE.DirectionalLight(0xffe8c8,3.2);keyLight.position.set(-5,9,6);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);scene.add(keyLight);
+const fill=new THREE.PointLight(0xc9d9e2,80,22);fill.position.set(5,4,2);scene.add(fill);
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
+const floorMat=mat('#b7aa95'),wallMat=mat('#e8e0d2'),darkMat=mat('#1c303c'),goldMat=mat('#b28d57',.3,.7);
+function box(parent,x,y,z,w,h,d,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+box(scene,0,-.15,0,30,.3,30,floorMat);
+for(let x of [-7,7])box(scene,x,3,-7,.25,6,14,wallMat);
+box(scene,0,3,-7,14,6,.25,wallMat);
+for(let z=-6;z<7;z+=3){box(scene,-6.86,3,z,.06,5.8,.08,goldMat);box(scene,6.86,3,z,.06,5.8,.08,goldMat)}
+// ceiling beams and display rails
+for(let x=-5;x<=5;x+=2.5){box(scene,x,5.8,-1,.06,.06,11,goldMat)}
+// runner carpet
+box(scene,0,.02,0,2.1,.04,13,mat('#7a3038'));
+for(let z=-6;z<=6;z+=.35)box(scene,0,.045,z,1.8,.008,.012,goldMat);
+// hanging lights
+for(let x of [-4,0,4]){let cord=box(scene,x,4.8,-2,.025,1,.025,darkMat);let lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mat('#fff0cf',.2));lamp.position.set(x,4.25,-2);scene.add(lamp);let pl=new THREE.PointLight(0xffe4bd,35,8);pl.position.set(x,4,-2);scene.add(pl)}
+// wall signage
+const sign=box(scene,0,3.6,-6.82,3.2,1.1,.08,darkMat); 
+// mannequin
+const avatar=new THREE.Group();scene.add(avatar);avatar.position.set(0,0,2.0);
+const body=new THREE.Group();avatar.add(body);
+const skin=mat('#c58f6c'),hair=mat('#2c2522'),shirtMat=mat('#eee8dc'),blazerMat=mat('#172d43'),trouserMat=mat('#172d43'),shoeMat=mat('#24201d'),tieMat=mat('#713342'),seamMat=mat('#b99b6d',.7);
+function sphere(parent,x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function cyl(parent,x,y,z,rt,rb,h,m,seg=20){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const torso=sphere(body,0,2.45,0,.48,.67,.25,shirtMat);
+const neck=cyl(body,0,3.12,0,.12,.13,.25,skin);
+const head=sphere(body,0,3.48,0,.27,.34,.25,skin);
+sphere(body,0,3.72,-.01,.275,.16,.255,hair);
+sphere(body,-.274,3.47,0,.055,.1,.08,skin);sphere(body,.274,3.47,0,.055,.1,.08,skin);
+sphere(body,-.1,3.52,.226,.025,.025,.018,mat('#29221e'));sphere(body,.1,3.52,.226,.025,.025,.018,mat('#29221e'));
+sphere(body,0,3.42,.25,.04,.025,.025,mat('#805744'));
+const arms=[],legs=[];
+for(let side of [-1,1]){
+ let arm=new THREE.Group();arm.position.set(side*.48,2.85,0);body.add(arm);cyl(arm,0,-.38,0,.13,.105,.72,skin);sphere(arm,0,-.78,.02,.11,.14,.11,skin);arms.push(arm);
+ let leg=new THREE.Group();leg.position.set(side*.22,1.65,0);body.add(leg);cyl(leg,0,-.53,0,.16,.125,1.05,skin);sphere(leg,0,-1.06,.09,.14,.12,.27,shoeMat);legs.push(leg);
+}
+let jacket=new THREE.Group();body.add(jacket);
+const jacketTorso=sphere(jacket,0,2.48,-.015,.51,.68,.29,blazerMat);
+const lapelL=new THREE.Mesh(new THREE.BufferGeometry(),blazerMat); // replaced during update
+const lapelR=new THREE.Mesh(new THREE.BufferGeometry(),blazerMat);jacket.add(lapelL,lapelR);
+const trouserGroup=new THREE.Group();body.add(trouserGroup);
+const shirtGroup=new THREE.Group();body.add(shirtGroup);
+const tieGroup=new THREE.Group();body.add(tieGroup);
+const detailGroup=new THREE.Group();body.add(detailGroup);
+function fabricColour(name){const map={'Midnight navy':'#172d43','Charcoal':'#3b4145','Black':'#17191a','Camel':'#a47b51','Olive':'#555b42','Burgundy':'#642f3c','White poplin':'#f4f1e8','Sky blue':'#a8c3d2','Ivory':'#e8dfc9','Pale pink':'#e2c8c5','Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Black':'#222222'};return map[name]||'#172d43'}
+function clear(g){while(g.children.length){let o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
+function updateAvatar(){
+ const c=state.choices;blazerMat.color.set(fabricColour(c.blazer.cloth));trouserMat.color.set(fabricColour(c.trousers.cloth));shoeMat.color.set(fabricColour(c.shoes.leather));shirtMat.color.set(fabricColour(c.shirt.cloth));tieMat.color.set(fabricColour(c.tie.cloth));
+ jacket.visible=true;clear(jacket);sphere(jacket,0,2.48,-.015,.51,.68,.29,blazerMat);
+ // lapels: two sculpted tapered panels
+ for(let s of [-1,1]){let shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(.22,.62);shape.lineTo(.09,.82);shape.lineTo(-.06,.42);shape.closePath();let mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),blazerMat);mesh.position.set(s*.02,2.88,.275);mesh.rotation.y=s*.10;mesh.scale.x=s;mesh.castShadow=true;jacket.add(mesh)}
+ // jacket sleeves over arms
+ arms.forEach((a,i)=>{let s=i===0?-1:1;let sleeve=cyl(jacket,s*.55,2.47,0,.13,.105,.78,blazerMat);sleeve.rotation.z=s*-.22});
+ clear(trouserGroup);for(let s of [-1,1]){let leg=cyl(trouserGroup,s*.22,1.1,0,.16,.13,1.15,trouserMat);let pleat=box(trouserGroup,s*.22,1.48,.14,.012,.48,.012,seamMat)}
+ clear(shirtGroup);sphere(shirtGroup,0,2.5,.21,.23,.57,.08,shirtMat);for(let s of [-1,1]){let collar=sphere(shirtGroup,s*.1,3.02,.23,.12,.09,.07,shirtMat);collar.rotation.z=s*.35}
+ clear(tieGroup);if(c.tie.style!=='No tie'){let t=cyl(tieGroup,0,2.56,.31,.045,.025,.66,tieMat);let knot=sphere(tieGroup,0,2.91,.32,.065,.07,.045,tieMat);if(c.tie.style==='Bow tie'){clear(tieGroup);sphere(tieGroup,-.09,2.92,.32,.09,.055,.035,tieMat);sphere(tieGroup,.09,2.92,.32,.09,.055,.035,tieMat);sphere(tieGroup,0,2.92,.35,.04,.04,.03,tieMat)}}
+ clear(detailGroup);let bmat=mat(c.finish.button==='Brass'?'#a9854d':c.finish.button==='Mother of pearl'?'#d9d3c5':c.finish.button==='Black corozo'?'#242424':'#473a2d',.3,.4);for(let y of [2.67,2.45,2.23])sphere(detailGroup,.13,y,.29,.035,.035,.018,bmat);
+ for(let s of [-1,1])for(let y of [2.18,2.12,2.06])sphere(detailGroup,s*.63,y,.02,.022,.022,.018,bmat);
+ jacket.visible=state.step>=0;
+}
+updateAvatar();
+const stands=[];
+function rack(x,z,title,colour){let group=new THREE.Group();group.position.set(x,0,z);scene.add(group);box(group,0,.12,0,1.6,.22,.7,darkMat);box(group,0,1.9,0,1.35,.08,.08,goldMat);for(let i=0;i<3;i++){let h=new THREE.Group();h.position.set(-.45+i*.45,1.3,.05);group.add(h);let cm=mat(colour,.8);let g=sphere(h,0,0,0,.18,.4,.1,cm);g.rotation.z=.1;box(h,0,.39,0,.32,.04,.06,goldMat)}let plaque=box(group,0,.35,.37,.9,.24,.025,darkMat);stands.push({group,title,x,z});return group}
+rack(-4.6,-1.5,'TROUSERS','#4c5360');rack(4.6,-1.5,'BLAZERS','#263c50');
+function shoeDisplay(){let g=new THREE.Group();g.position.set(0,0,-3.5);scene.add(g);box(g,0,.35,0,2.3,.7,1.15,mat('#d5c9b6'));for(let i=0;i<4;i++){let sh=sphere(g,-.72+i*.48,.8,0,.22,.11,.42,mat(i%2?'#5a382a':'#222222',.3));sh.rotation.y=-.15}stands.push({group:g,title:'SHOES',x:0,z:-3.5})}shoeDisplay();
+function frontDisplay(x,z,title){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.5,0,1.6,1,.5,mat('#d8cdbb'));box(g,0,1.1,0,1.4,.08,.4,goldMat);for(let i=0;i<5;i++)sphere(g,-.5+i*.25,1.2,.1,.05,.05,.04,mat('#6d4d36'));stands.push({group:g,title,x,z})}
+frontDisplay(-3.2,4,'BUTTONS');frontDisplay(3.2,4,'TIES');
+// plants and furniture
+for(let x of [-6,6]){cyl(scene,x,.6,-5,.32,.4,1.2,mat('#8d7155'));for(let i=0;i<7;i++){let leaf=sphere(scene,x+Math.sin(i)*.3,1.4+Math.cos(i*2)*.35,-5+Math.cos(i)*.25,.12,.42,.12,mat('#52634e'));leaf.rotation.z=Math.sin(i)*.5}}
+for(let z of [-5,0,5]){box(scene,-6.75,2,z,.05,1.2,.05,goldMat)}
+// interaction + smooth third person motion
+const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let yaw=0,drag=false,lastX=0;canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
+function interact(){let nearest=stands.map(s=>({...s,d:Math.hypot(avatar.position.x-s.x,avatar.position.z-s.z)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4){let map={'BLAZERS':0,'TROUSERS':1,'SHOES':2,'TIES':4,'BUTTONS':5};state.step=map[nearest.title]??state.step;renderOptions();renderSteps();toast('Browsing '+nearest.title.toLowerCase())}else toast('Walk closer to a display to browse')}
+let clock=new THREE.Clock(),walkTime=0;
+function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let moving=false;let speed=keys.shift?4.5:2.4;let forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));let right=new THREE.Vector3(forward.z,0,-forward.x);if(keys.w||keys.arrowup){avatar.position.addScaledVector(forward,-speed*dt);moving=true}if(keys.s||keys.arrowdown){avatar.position.addScaledVector(forward,speed*dt);moving=true}if(keys.a||keys.arrowleft){avatar.position.addScaledVector(right,-speed*dt);moving=true}if(keys.d||keys.arrowright){avatar.position.addScaledVector(right,speed*dt);moving=true}avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-5.8,5.8);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-5.8,6.2);if(moving){avatar.rotation.y=yaw;walkTime+=dt*speed*2;arms.forEach((a,i)=>a.rotation.x=Math.sin(walkTime+(i?Math.PI:0))*.45);legs.forEach((a,i)=>a.rotation.x=Math.sin(walkTime+(i?Math.PI:0))*.5)}else{arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt));legs.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,7,dt))}
+ let target=new THREE.Vector3(avatar.position.x,2.3,avatar.position.z+5.6);let camPos=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*5,3.2,avatar.position.z+Math.cos(yaw)*5);camera.position.lerp(camPos,.07);camera.lookAt(target);
+ renderer.render(scene,camera)}animate();
+renderOptions();renderSteps();renderSummary();
+</script></body></html>
