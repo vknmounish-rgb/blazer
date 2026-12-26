@@ -8,16 +8,19 @@ Open `index.html` through a local web server (for example, VS Code Live Server).
 ## Experience
 - Expanded walk-through tailoring house with WASD movement, mouse-drag look, smooth acceleration and Shift to move faster.
 - Articulated procedural player with shoulder, elbow, hip and knee pivots, counter-swinging arms, knee lift, body sway and a damped follow camera.
-- Six-step outfit configurator: blazer, trousers, shoes, shirt, tie and finishing.
+- Seven-stage made-to-measure journey: personal measurement profile, blazer, trousers, shoes, shirt, tie and finishing.
 - Rebuilt procedural outfit construction: layered jacket fronts, notch/peak/shawl lapels, welt and flap/patch/jetted pockets, button layouts, vents, shirt collar points and placket, cuff details, tapered or bow tie, trouser waist/pleats/fit, and shaped shoe uppers and soles.
 - Customisation controls now include blazer fit, pocket type and back vent; trouser pleats and hem; shoe sole construction; tie patterns; and finishing details including pocket square and cuff monogram.
+- Independent 30-shade fabric colour library for each cloth garment, plus leather colour selection for shoes; each piece keeps its own colour.
+- Measurement profile captures height, chest, waist, hips, shoulder width, sleeve length, neck and inside leg. Measurements adjust the avatar proportions and the blazer/trouser silhouette in the live preview.
+- No retail prices or checkout are shown; this is a private design and fitting prototype.
 - Selections rebuild the relevant garment geometry and materials in the 3D scene immediately.
 - Larger 28 × 28 metre showroom footprint with walnut feature wall, brass detailing, glazed windows, tailored rug, lounge seating, garment rails, dedicated shoe and tie displays, shirt and coat rails, and full-height mirror.
 - Physically based materials, procedural woven-fabric and wood textures, environment reflections, soft shadows and warm/cool studio lighting.
 
 
 ## Important limitations
-This is a procedural visual prototype, not a production tailoring or ecommerce system. Garments are stylised Three.js meshes rather than scanned bespoke garments or cloth-simulated fabric. The player is a procedural articulated character, not a photogrammetry scan or high-resolution scanned human model. Its joints and walk cycle are a prototype, not motion-captured animation. Measurements do not generate sewing patterns or guarantee a physical fit. Checkout, payments, inventory, customer accounts and order fulfilment are not connected. Displayed prices are illustrative.
+This is a procedural visual prototype, not a production tailoring or ecommerce system. Garments are stylised Three.js meshes rather than scanned bespoke garments or cloth-simulated fabric. The player is a procedural articulated character, not a photogrammetry scan or high-resolution scanned human model. Its joints and walk cycle are a prototype, not motion-captured animation. Measurements adjust a simplified visual model but do not generate sewing patterns or guarantee a physical fit. Checkout, payments, inventory, customer accounts and order fulfilment are not connected.
 
 ## Production milestones
 1. Commission or acquire a rigged, high-resolution male character and bespoke garment assets with fabric simulation.
