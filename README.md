@@ -28,3 +28,8 @@ This is a procedural visual prototype, not a production tailoring or ecommerce s
 3. Connect product catalogue, inventory and accurate pricing.
 4. Add secure customer accounts, saved measurements, basket, checkout and fulfilment.
 5. Test on desktop, tablet and mobile with real users and a range of GPUs.
+
+
+## Latest tailoring geometry refinement
+
+The bespoke fitting scene now uses curved jacket front quarters, a shaped waist profile, separate side-body panels and discreet waist darts. Lapels have an additional roll-line and pick-stitch treatment. The trouser waistband has a raised band, belt-loop details and a refined fly seam. These remain procedural visual tailoring details rather than simulated cloth or production-ready pattern pieces.
