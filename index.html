@@ -162,7 +162,7 @@ function addGroup(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x
 
 // Architecture: warm walnut, plaster, brass and a glazed street-facing wall.
 addBox(scene,0,-.18,0,28,.35,28,new THREE.MeshPhysicalMaterial({color:'#17131e',roughness:.12,metalness:.1,clearcoat:1,clearcoatRoughness:.08}));
-const floorInlay=material('#d8c9b2',.42,.08);for(let x=-12;x<=12;x+=2)for(let z=-12;z<=12;z+=2){addBox(scene,x,.002,z,1.94,.012,1.94,floorInlay,false)}
+const floorInlay=material('#25202a',.16,.12);for(let x=-12;x<=12;x+=2)for(let z=-12;z<=12;z+=2){addBox(scene,x,.002,z,1.94,.012,1.94,floorInlay,false)}
 addBox(scene,0,3.2,-14,28,6.4,.32,plaster);addBox(scene,-14,3.2,0,.32,6.4,28,plaster);addBox(scene,14,3.2,0,.32,6.4,28,plaster);
 addBox(scene,0,6.25,0,28,.3,28,material('#d7cfc1',.9),false);
 // Walnut feature wall and panel rhythm
@@ -464,17 +464,16 @@ const keys={};let stationView=false,orbitAngle=0;window.addEventListener('keydow
 let yaw=0,drag=false,lastX=0,cameraDistance=4.4;canvas.addEventListener('wheel',e=>{e.preventDefault();cameraDistance=THREE.MathUtils.clamp(cameraDistance+Math.sign(e.deltaY)*.32,3.1,7.2)},{passive:false});canvas.addEventListener('dblclick',()=>{cameraDistance=4.4});canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-lastX;if(stationView)orbitAngle=THREE.MathUtils.clamp(orbitAngle+dx*.006,-2.44,2.44);else yaw+=dx*.004;lastX=e.clientX}});
 function interact(){if(stationView){stationView=false;return}const nearest=stands.map(s=>({...s,d:Math.hypot(avatar.position.x-s.x,avatar.position.z-s.z)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<4.5){const map={BLAZERS:0,TROUSERS:1,SHOES:2,SHIRTS:3,COATS:0,TIES:4,BUTTONS:5,FINISHING:5};state.step=map[nearest.title]??state.step;stationView=true;orbitAngle=0;renderOptions();renderSteps();toast('Station view · '+nearest.title.toLowerCase())}else toast('Walk closer to a display to browse')}
 let clock=new THREE.Clock(),walkTime=0,walkBlend=0;const velocity=new THREE.Vector3(),desiredVelocity=new THREE.Vector3();
-function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const speed=keys.shift?3.35:1.8;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);desiredVelocity.set(0,0,0);
- if(keys.w||keys.arrowup)desiredVelocity.add(forward);
- if(keys.s||keys.arrowdown)desiredVelocity.addScaledVector(forward,-1);
- if(keys.a||keys.arrowleft)desiredVelocity.addScaledVector(right,-1);
- if(keys.d||keys.arrowright)desiredVelocity.add(right);
+ if(!stationView&&(keys.w||keys.arrowup))desiredVelocity.add(forward);
+ if(!stationView&&(keys.s||keys.arrowdown))desiredVelocity.addScaledVector(forward,-1);
+ if(!stationView&&(keys.a||keys.arrowleft))desiredVelocity.addScaledVector(right,-1);
+ if(!stationView&&(keys.d||keys.arrowright))desiredVelocity.add(right);
  if(desiredVelocity.lengthSq()>1)desiredVelocity.normalize();
  desiredVelocity.multiplyScalar(speed);
  velocity.lerp(desiredVelocity,1-Math.exp(-(desiredVelocity.lengthSq()>0?9:12)*dt));
- avatar.position.addScaledVector(velocity,dt);
- avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-12.4,12.4);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-12.4,12.4);
+ const candidate=avatar.position.clone().addScaledVector(velocity,dt);for(const st of stands){const dx=candidate.x-st.x,dz=candidate.z-st.z,dist=Math.hypot(dx,dz);if(dist<1.45){if(Math.abs(dx)>Math.abs(dz))candidate.x=st.x+Math.sign(dx||1)*1.45;else candidate.z=st.z+Math.sign(dz||1)*1.45}}avatar.position.copy(candidate);avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-12.4,12.4);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-12.4,12.4);
  const actualSpeed=velocity.length(),moving=actualSpeed>.12;walkBlend=THREE.MathUtils.damp(walkBlend,moving?Math.min(1,actualSpeed/2.0):0,10,dt);
  if(moving){avatar.rotation.y=THREE.MathUtils.dampAngle(avatar.rotation.y,yaw,10,dt);walkTime+=dt*(5.2+actualSpeed*1.6)}
  const stride=Math.sin(walkTime),opposite=Math.sin(walkTime+Math.PI);
