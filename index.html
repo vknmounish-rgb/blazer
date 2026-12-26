@@ -215,7 +215,6 @@ updateAvatar=function(){const c=state.choices;blazerMat.color.set(colour(c.blaze
  clearGroup(shirt);addSphere(shirt,0,2.47,.27,.2,.48,.075,shirtMat);for(let s of [-1,1]){const collar=addSphere(shirt,s*.105,2.99,.29,.12,.09,.065,shirtMat);collar.rotation.z=s*.35}
  clearGroup(tie);if(c.tie.style!=='No tie'){if(c.tie.style==='Bow tie'){addSphere(tie,-.09,2.94,.36,.09,.055,.035,tieMat);addSphere(tie,.09,2.94,.36,.09,.055,.035,tieMat)}else{addCylinder(tie,0,2.61,.36,.042,.025,.62,tieMat);addSphere(tie,0,2.93,.36,.06,.07,.04,tieMat)}}
  clearGroup(details);for(let y of [2.68,2.43,2.18])addSphere(details,.15,y,.34,.032,.032,.018,buttonMat);for(let s of [-1,1]){addSphere(details,s*.39,2.34,.25,.055,.025,.015,buttonMat);addSphere(details,s*.4,2.2,.25,.055,.025,.015,buttonMat)}
-}
 };
 updateAvatar();
 
