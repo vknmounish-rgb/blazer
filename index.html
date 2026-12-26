@@ -236,6 +236,9 @@ for(const side of [-1,1]){
  capsule(elbow,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.035,-.43,.025),.112,.082,skin);
  const lowerSleeve=capsule(elbow,new THREE.Vector3(0,0,.025),new THREE.Vector3(side*.035,-.43,.025),.119,.09,blazerMat);
  addSphere(elbow,side*.035,-.49,.045,.09,.12,.085,skin);const cuff=addGroup(elbow,side*.035,-.385,.025);cuffDisplays.push(cuff);
+ // A visible shirt cuff and small cuff buttons finish the sleeve opening.
+ addCylinder(cuff,0,0,0,.091,.091,.065,shirtMat,28);
+ for(let n=0;n<2;n++)addSphere(cuff,side*.075,-.012+n*.027,.045,.009,.009,.009,buttonMat);
  shoulder.userData.sleeve=upperSleeve;elbow.userData.sleeve=lowerSleeve;
  arms.push(shoulder);armElbows.push(elbow);
  const hip=addGroup(body,side*.22,1.72,0);
@@ -352,6 +355,11 @@ updateAvatar=function(){
  for(const side of [-1,1])for(const x of [.105,.29])addBox(trousers,side*x,waistY+.09,.333*hipWidth,.026,.105,.025,buttonMat,false);
  line(trousers,[[0,waistY+.04,.35*hipWidth],[.012,waistY-.06,.355*hipWidth],[0,waistY-.17,.355*hipWidth]],stitch,.003);
  if(c.trousers.pleats==='Single pleat'||c.trousers.pleats==='Double pleat'){for(const side of (c.trousers.pleats==='Double pleat'?[-1,1]:[1]))line(trousers,[[side*.1,waistY-.02,.34],[side*.12,1.53,.29]],stitch,.003)}
+ // Slanted front pocket openings and discreet rear welt pockets.
+ for(const side of [-1,1]){
+  line(trousers,[[side*.17,waistY-.045,.326],[side*.235,waistY-.13,.318],[side*.29,waistY-.22,.29]],stitch,.003);
+  line(trousers,[[side*.12,waistY-.01,-.326],[side*.29,waistY-.01,-.29]],stitch,.0025);
+ }
  if(c.trousers.hem==='Turn-up cuff')for(const side of [-1,1])addCylinder(trousers,side*.22,.17,0,.145,.145,.08,trouserMat,28);
  // Pressed front creases follow each articulated leg, with small knee ease folds.
  legs.forEach((leg,i)=>{const side=i?1:-1;line(leg,[[0,-.08,.165],[0,-.36,.15],[0,-.68,.135]],stitch,.003);line(knees[i],[[0,-.08,.13],[0,-.2,.12],[0,-.32,.11]],stitch,.0025)});
