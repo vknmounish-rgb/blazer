@@ -38,3 +38,13 @@ The bespoke fitting scene now uses curved jacket front quarters, a shaped waist 
 ## Visual direction
 
 The configurator presentation follows the saved Disegno Sarto jacket-customiser reference: a clean garment-first preview, restrained cream and navy palette, tactile fabric swatches and clear detail controls. The experience remains a tailoring configurator rather than a game interface.
+
+## Garment studies and fitting model
+
+- Each made-to-measure category (blazer, trousers, shoes, shirt, tie and finishing) has its own interactive 3D garment-study modal.
+- The garment viewer uses the live fitting selections, highlights the selected garment, and supports drag-to-rotate and scroll-to-zoom.
+- The measurement profile also includes a full-human 3D fitting preview.
+- The human fitting asset is the high-detail rigged Man Base Mesh from Grab3D, released under CC0 1.0. Its source listing describes a 262,348-triangle high-detail model with 4K PBR textures; the rigged download is used for the animated fitting preview.
+- The non-shop interface includes working House, Made to Measure and Fabric Library navigation, with a refined lookbook and measurement panel.
+
+The 3D body preview is a visual fitting aid. It does not generate a production sewing pattern or guarantee final garment fit.
