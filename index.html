@@ -186,14 +186,14 @@ $('#reviewBtn').onclick=openReview;$('#closeModal').onclick=()=>$('#modal').clas
 $('#confirmLook').onclick=()=>{state.bag.push({measurements:{...state.measurements},choices:JSON.parse(JSON.stringify(state.choices))});$('#modal').classList.remove('open');toast('Your look has been saved to this session')};
 function openReview(){$('#modalText').textContent='Your look and fit profile are ready for a personal consultation. This demo keeps selections in the current browser session. It does not create a physical sewing pattern or place an order.';$('#modal').classList.add('open')}
 
-let garmentRenderer=null,garmentScene=null,garmentCamera=null,garmentModel=null,garmentRaf=0,garmentAngle=0,garmentDistance=4.1,garmentPointer=false,garmentLastX=0;
-function garmentKeyFromNode(node,root){let p=node;while(p&&p!==root){const n=(p.name||'').toLowerCase();if(n.includes('jacket')||n.includes('sleeve'))return 'blazer';if(n.includes('trouser')||n.includes('knee'))return 'trousers';if(n.includes('shoe'))return 'shoes';if(n.includes('shirt')||n.includes('cuff'))return 'shirt';if(n.includes('tie'))return 'tie';if(n.includes('details'))return 'finish';p=p.parent}return null}
+let garmentRenderer=null,garmentScene=null,garmentCamera=null,garmentModel=null,garmentRaf=0,garmentAngle=0,garmentDistance=4.1,garmentPointer=false,garmentLastX=0,garmentResizeBound=false;
+function garmentKeyFromNode(node,root){let p=node;while(p&&p!==root){const n=(p.name||'').toLowerCase();if(n.includes('jacket'))return 'blazer';if(n.includes('sleeve')){const ms=Array.isArray(node.material)?node.material:[node.material];if(ms.some(m=>m===blazerMat))return 'blazer'}if(n.includes('trouser')||n.includes('knee'))return 'trousers';if(n.includes('shoe'))return 'shoes';if(n.includes('shirt')||n.includes('cuff'))return 'shirt';if(n.includes('tie'))return 'tie';if(n.includes('details'))return 'finish';p=p.parent}return null}
 function openGarmentModal(key){
  const labels={human:'The fitting model',blazer:'The blazer',trousers:'The trousers',shoes:'The shoes',shirt:'The shirt',tie:'The tie',finish:'The finishing details'};
  const descriptions={human:'A high-detail, rigged fitting model with realistic skin and PBR materials. Your measurements shape the tailored silhouette.',blazer:'A close study of the jacket silhouette, lapel roll, front quarters, pocket construction, buttons and cloth.',trousers:'Explore the trouser rise, leg shape, pleats, waistband, crease, hem and made-to-measure proportions.',shoes:'A detailed view of the shoe last, toe shape, welt, sole, heel and selected leather finish.',shirt:'Inspect the shirt front, collar shape, cuffs, placket and cloth finish.',tie:'View the tie blade, knot, width, silk colour and selected pattern.',finish:'Inspect the finishing details, buttons, pocket square and monogram treatment.'};
  const keyChoice=key==='human'?'blazer':key;
  const current=state.choices[keyChoice]||state.choices.blazer;
- const primary=current.cloth||current.leather||current.lapel||current.button||current.style||current.cut||'Made to measure';
+ const primary=key==='human'?'High-detail rigged human':current.cloth||current.leather||current.lapel||current.button||current.style||current.cut||'Made to measure';
  $('#garmentModalTitle').textContent=labels[key]||'Garment study';
  $('#garmentModalMeta').textContent=descriptions[key]||'A closer look at the cut, cloth and finish.';
  $('#garmentSelection').textContent=primary;
@@ -238,7 +238,7 @@ function openGarmentModal(key){
  garmentScene.add(garmentModel);garmentAngle=0;garmentDistance=key==='human'?4.45:4.1;
  garmentCamera.position.set(0,1.25,garmentDistance);garmentCamera.lookAt(0,1.08,0);
  const resize=()=>{if(!garmentRenderer)return;const w=Math.max(1,$('#garmentWorld').clientWidth),h=Math.max(1,$('#garmentWorld').clientHeight);garmentRenderer.setSize(w,h,false);garmentCamera.aspect=w/h;garmentCamera.updateProjectionMatrix()};
- resize();window.addEventListener('resize',resize);
+ resize();if(!garmentResizeBound){window.addEventListener('resize',resize);garmentResizeBound=true}
  const loop=()=>{if(!modal.classList.contains('open'))return;garmentModel.rotation.y=garmentAngle;garmentRenderer.render(garmentScene,garmentCamera);garmentRaf=requestAnimationFrame(loop)};cancelAnimationFrame(garmentRaf);loop();
 }
 function closeGarmentModal(){const m=$('#garmentModal');m.classList.remove('open');m.setAttribute('aria-hidden','true');cancelAnimationFrame(garmentRaf);garmentPointer=false}
@@ -270,7 +270,7 @@ function openInfo(type){
 function closeInfo(){const m=$('#infoModal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
 $('#closeInfo').onclick=closeInfo;$('#infoModal').addEventListener('click',e=>{if(e.target===$('#infoModal'))closeInfo()});
 $('#infoAction').onclick=()=>{closeInfo();state.step=-1;renderOptions();renderSteps()};
-document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.nav==='measure'){state.step=-1;renderOptions();renderSteps()}else openInfo(b.dataset.nav)});
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.nav==='measure'){state.step=-1;renderOptions();renderSteps()}else openInfo(b.dataset.nav)});document.querySelector('[data-nav="measure"]')?.classList.add('active');
 
 $('#walkBtn').onclick=()=>{state.walk=!state.walk;toast(state.walk?'Explore mode: use WASD to walk around':'Fitting mode: choose your next garment')};
 
