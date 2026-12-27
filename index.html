@@ -43,6 +43,21 @@ body.vc-mode{background:#090817;color:#f6f0ff}body.vc-mode header{background:#0c
 .scene-hint{background:#fbfaf7ed;color:#8a744e;border:1px solid #ffffff;letter-spacing:1.3px;text-transform:uppercase}
 .render-fallback{background:radial-gradient(ellipse at 50% 35%,#f8f3e9 0%,#e7dfd1 58%,#d2c7b6 100%)}
 @media(max-width:900px){.controls{display:none}}
+
+/* ATELIER configurator presentation — inspired by the saved Disegno Sarto reference. */
+.scene{background:#e9e3d8!important}
+.scene-top{left:22px;right:22px}
+.scene-label{background:#fbfaf7ed;border:1px solid #fff;box-shadow:0 8px 26px #2b251912}
+.scene-hint{background:#fbfaf7ed;color:#88734f;border:1px solid #fff;text-transform:uppercase;letter-spacing:1.3px}
+.controls,#walkBtn,#viceHud,.vc-mobile{display:none!important}
+.leftpanel{background:#fbfaf7}
+.rightpanel{background:#f8f6f1}
+.palette-item{min-height:64px}
+.fabric-roll .palette-chip{width:32px;height:32px;border-radius:50%;box-shadow:inset -5px -4px 8px #0004,inset 3px 2px 6px #ffffff66,0 3px 7px #0002}
+.fabric-roll.selected{background:#f3ede2;border-color:#c4a16a}
+.action{letter-spacing:1.5px}
+@media(max-width:720px){.scene-top{left:10px;right:10px}.scene-label{padding:8px 10px}.scene-hint{display:block;font-size:8px;padding:8px 9px}}
+
 </style>
 </head>
 <body>
@@ -64,7 +79,44 @@ body.vc-mode{background:#090817;color:#f6f0ff}body.vc-mode header{background:#0c
 <section class="scene"><canvas id="world"></canvas><div class="scene-top"><div class="scene-label"><strong>THE FITTING SALON</strong><small>NO. 01 — SAVILE ROW COLLECTION</small></div><div class="scene-hint">WALK TO A DISPLAY · PRESS E TO INTERACT</div></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> MOVE <span style="margin-left:8px" class="key">MOUSE</span> LOOK <span style="margin-left:8px" class="key">SHIFT</span> WALK FASTER <span style="margin-left:8px">SCROLL TO ZOOM · DOUBLE-CLICK TO RESET</span></div><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="modalbox"><div class="eyebrow">Your personal commission</div><h2>Your look, made yours.</h2><p id="modalText">Your selections are saved in this session. This is a visual concept shop; checkout and payment are not connected yet.</p><div class="modalactions"><button class="action secondary" id="closeModal">KEEP EXPLORING</button><button class="action" id="confirmLook">SAVE MY LOOK</button></div></div></div></section>
 <aside class="rightpanel"><div class="eyebrow">Your commission</div><div class="righttitle">The lookbook</div><p class="rightsub">A live record of your choices, styled to your taste.</p><div class="preview"></div><div id="summary"></div><button class="action" id="reviewBtn">REVIEW YOUR LOOK</button><p class="notice">A personal design preview only. Measurements and fabric selections stay in this browser session; final fit is confirmed with a tailor.</p></aside>
 </main></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+/* Convert the walk-through salon into a focused made-to-measure fitting studio.
+   Garment geometry and all existing tailoring controls remain intact. */
+(function atelierConfiguratorStudio(){
+  document.body.classList.remove('vc-mode');
+  const title=document.querySelector('.scene-label strong');
+  const subtitle=document.querySelector('.scene-label small');
+  const hint=document.querySelector('.scene-hint');
+  if(title) title.textContent='THE FITTING STUDIO';
+  if(subtitle) subtitle.textContent='NO. 01 — SAVILE ROW COLLECTION';
+  if(hint) hint.textContent='DRAG TO ROTATE · SCROLL TO ZOOM';
+  const intro=document.getElementById('panelIntro');
+  if(intro) intro.textContent='Choose the cut, cloth and finishing details. Your made-to-measure look updates in the fitting studio as you customise it.';
+  const walkButton=document.getElementById('walkBtn');
+  if(walkButton) walkButton.hidden=true;
+  if(typeof scene!=='undefined' && typeof avatar!=='undefined' && typeof THREE!=='undefined'){
+    scene.background=new THREE.Color('#e9e3d8');
+    scene.fog=null;
+    scene.children.forEach(object=>{
+      if(object!==avatar && !object.isLight) object.visible=false;
+    });
+    const studioMat=new THREE.MeshStandardMaterial({color:'#e8e0d2',roughness:.92});
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),studioMat);
+    floor.rotation.x=-Math.PI/2;floor.position.y=-.075;floor.receiveShadow=true;scene.add(floor);
+    const wall=new THREE.Mesh(new THREE.PlaneGeometry(18,9),new THREE.MeshStandardMaterial({color:'#eee9df',roughness:.98}));
+    wall.position.set(0,3.5,-2.7);scene.add(wall);
+    const plinthMat=new THREE.MeshStandardMaterial({color:'#d8cbb7',roughness:.48,metalness:.08});
+    const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.08,.13,96),plinthMat);
+    plinth.position.set(0,-.005,0);plinth.receiveShadow=true;plinth.castShadow=true;scene.add(plinth);
+    const trim=new THREE.Mesh(new THREE.TorusGeometry(1.035,.012,8,96),new THREE.MeshStandardMaterial({color:'#b99a68',metalness:.65,roughness:.3}));
+    trim.rotation.x=Math.PI/2;trim.position.y=.064;scene.add(trim);
+    avatar.position.set(0,0,0);avatar.rotation.set(0,0,0);
+    stationView=true;orbitAngle=0;cameraDistance=4.55;
+    camera.position.set(0,1.65,4.55);camera.lookAt(0,1.08,0);
+  }
+})();
+
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
