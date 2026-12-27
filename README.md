@@ -1,12 +1,12 @@
 # ATELIER — 3D Tailoring House
 
-A browser-based menswear configurator and walk-through luxury tailoring salon.
+A browser-based made-to-measure menswear configurator presented in a focused luxury fitting studio.
 
 ## Run locally
 Open `index.html` through a local web server (for example, VS Code Live Server). Three.js and the environment assets load from external CDNs, so an internet connection is required. The player and clothing geometry are generated locally in Three.js; there is no fragile third-party character download.
 
 ## Experience
-- Expanded walk-through tailoring house with WASD movement, mouse-drag look, smooth acceleration and Shift to move faster.
+- Focused fitting-studio presentation with a centered 3D fitting model, drag-to-orbit camera and scroll-to-zoom controls; the arcade-style walk-through HUD is removed.
 - Articulated procedural player with shoulder, elbow, hip and knee pivots, counter-swinging arms, knee lift, body sway and a damped follow camera.
 - Seven-stage made-to-measure journey: personal measurement profile, blazer, trousers, shoes, shirt, tie and finishing.
 - Rebuilt procedural outfit construction: layered jacket fronts, notch/peak/shawl lapels, welt and flap/patch/jetted pockets, button layouts, vents, shirt collar points and placket, cuff details, tapered or bow tie, trouser waist/pleats/fit, and shaped shoe uppers and soles.
@@ -15,7 +15,7 @@ Open `index.html` through a local web server (for example, VS Code Live Server).
 - Measurement profile captures height, chest, waist, hips, shoulder width, sleeve length, neck and inside leg. Measurements adjust the avatar proportions and the blazer/trouser silhouette in the live preview.
 - No retail prices or checkout are shown; this is a private design and fitting prototype.
 - Selections rebuild the relevant garment geometry and materials in the 3D scene immediately.
-- Larger 28 × 28 metre showroom footprint with walnut feature wall, brass detailing, glazed windows, tailored rug, lounge seating, garment rails, dedicated shoe and tie displays, shirt and coat rails, and full-height mirror.
+- Restrained cream, stone and brass fitting-studio backdrop, with the tailoring controls and garment summary kept prominent.
 - Physically based materials, procedural woven-fabric and wood textures, fabric micro-weave normal maps, procedural skin microtexture and physically based skin shading, facial features and groomed hair detail, environment reflections, soft shadows and warm/cool studio lighting.
 
 
@@ -33,3 +33,8 @@ This is a procedural visual prototype, not a production tailoring or ecommerce s
 ## Latest tailoring geometry refinement
 
 The bespoke fitting scene now uses curved jacket front quarters, a shaped waist profile, separate side-body panels and discreet waist darts. Lapels have an additional roll-line and pick-stitch treatment. The trouser waistband has a raised band, belt-loop details and a refined fly seam. These remain procedural visual tailoring details rather than simulated cloth or production-ready pattern pieces.
+
+
+## Visual direction
+
+The configurator presentation follows the saved Disegno Sarto jacket-customiser reference: a clean garment-first preview, restrained cream and navy palette, tactile fabric swatches and clear detail controls. The experience remains a tailoring configurator rather than a game interface.
