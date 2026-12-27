@@ -58,11 +58,69 @@ body.vc-mode{background:#090817;color:#f6f0ff}body.vc-mode header{background:#0c
 .action{letter-spacing:1.5px}
 @media(max-width:720px){.scene-top{left:10px;right:10px}.scene-label{padding:8px 10px}.scene-hint{display:block;font-size:8px;padding:8px 9px}}
 
+
+/* Premium studio interface refinements */
+.topnav button{border:0;background:transparent;color:#75818a;font-size:10px;letter-spacing:1.5px;padding:12px 0;position:relative}
+.topnav button:after{content:"";position:absolute;left:0;right:100%;bottom:5px;height:1px;background:var(--gold);transition:right .25s}
+.topnav button:hover,.topnav button.active{color:var(--ink)}.topnav button:hover:after,.topnav button.active:after{right:0}
+.leftpanel,.rightpanel{scrollbar-width:thin;scrollbar-color:#c9b58f transparent}
+.leftpanel{padding:30px 26px;background:linear-gradient(180deg,#fffefa,#f8f5ef)}
+.rightpanel{padding:28px 24px;background:linear-gradient(180deg,#fffefa,#f5f1e9)}
+.leftpanel .eyebrow,.rightpanel .eyebrow{letter-spacing:2.6px}
+.leftpanel h1{font-size:32px;line-height:1.1}
+.leftpanel .intro{font-size:12px;line-height:1.8;color:#6e777c}
+.steps{gap:7px}
+.step{padding:11px 10px;border-radius:2px;transition:background .2s,border-color .2s,transform .2s}
+.step:hover{background:#f7f2e8;transform:translateX(2px)}
+.step.active{background:#f2ece1;border-color:#dfd0b6;box-shadow:inset 2px 0 var(--gold)}
+.num{font-family:'Playfair Display',serif;font-size:11px}
+.fieldlabel{font-size:9px;color:#756b5d;letter-spacing:1.8px;margin:20px 0 10px}
+.choice{border-radius:2px;padding:10px 12px;font-size:10px}
+.choice.selected{background:#1b3445;border-color:#1b3445;box-shadow:0 4px 12px #142a3a20}
+.measure-field input{border-radius:2px;padding:12px}
+.action{border-radius:2px;min-height:46px;box-shadow:0 7px 18px #152b3a12}
+.action.secondary{box-shadow:none}
+.righttitle{font-size:25px}
+.preview{height:142px;border:1px solid #e9e0d2;background:radial-gradient(ellipse at 50% 45%,#fff,#e9e0d3)}
+.lookrow{padding:11px 0;font-size:10px;gap:10px}
+.lookrow b{text-align:right;max-width:62%;line-height:1.45}
+.notice{line-height:1.8}
+.detail-view-button{width:100%;margin:3px 0 14px;padding:13px 14px;border:1px solid #cdb88f;background:linear-gradient(120deg,#fffdf8,#f3ede2);color:#735b37;text-align:left;font-size:9px;letter-spacing:1.8px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;transition:.22s}
+.detail-view-button:after{content:"↗";font-size:16px;color:#ad8b55}
+.detail-view-button:hover{border-color:#b8955b;box-shadow:0 8px 22px #1a263012;transform:translateY(-2px)}
+.garment-modal,.info-modal{position:fixed;inset:0;display:none;place-items:center;padding:24px;background:#101c27b8;backdrop-filter:blur(16px) saturate(120%);z-index:50}
+.garment-modal.open,.info-modal.open{display:grid}
+.garment-modal-shell{width:min(1120px,96vw);height:min(760px,92vh);background:#f9f6ef;border:1px solid #fff;box-shadow:0 35px 110px #08131d80;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.garment-modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:23px 28px 18px;border-bottom:1px solid #e7dfd2}
+.garment-modal-head h2,.info-card h2{font:600 28px 'Playfair Display';margin:7px 0 4px;color:#172c3a}
+.garment-modal-head p{font-size:11px;color:#818b8e;margin:0;line-height:1.6}
+.modal-close{width:38px;height:38px;border:1px solid #e2d8c8;background:#fff;color:#35434b;font-size:24px;line-height:1}
+.garment-modal-body{min-height:0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr)}
+.garment-stage{position:relative;min-height:0;background:radial-gradient(ellipse at 50% 43%,#fff 0%,#e9e2d6 62%,#d8cbb8 100%);overflow:hidden}
+#garmentWorld{width:100%;height:100%;display:block;touch-action:none}
+.stage-caption{position:absolute;left:18px;bottom:16px;padding:9px 12px;background:#fffdf0df;border:1px solid #fff;color:#8a7655;font-size:8px;letter-spacing:1.6px;pointer-events:none}
+.garment-info{padding:34px 28px;border-left:1px solid #e7dfd2;background:#fcfaf6;display:flex;flex-direction:column;align-items:flex-start}
+.garment-info h3{font:600 23px 'Playfair Display';margin:10px 0;color:#1b3445}
+.garment-info p{font-size:11px;line-height:1.8;color:#78848a}
+.garment-spec{width:100%;margin:14px 0 auto;border-top:1px solid #e8e0d4}
+.garment-spec div{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #e8e0d4;font-size:10px}
+.garment-spec span{color:#8b9394}.garment-spec b{font-weight:600;text-align:right;color:#35454e}
+.garment-info .action{margin-top:22px}
+.garment-modal-foot{display:flex;justify-content:space-between;padding:12px 26px;background:#f1ece3;color:#95866e;font-size:8px;letter-spacing:1.7px}
+.info-card{position:relative;width:min(620px,92vw);padding:42px;background:#fbf8f1;border:1px solid #fff;box-shadow:0 30px 90px #07131f80}
+.info-card .modal-close{position:absolute;right:18px;top:18px}
+.info-card p{font-size:12px;line-height:1.9;color:#748087;max-width:480px}
+.fabric-library{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:22px 0}
+.fabric-library button{border:1px solid #e6ded1;background:#fff;padding:10px 6px;font-size:9px;color:#657077}
+.fabric-library button i{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 7px;box-shadow:inset -5px -4px 9px #0003,inset 3px 2px 6px #fff7,0 0 0 1px #d8cebf}
+@media(max-width:900px){.topnav{gap:15px}.topnav button{font-size:9px}.leftpanel{padding:22px 18px}}
+@media(max-width:720px){.garment-modal{padding:8px}.garment-modal-shell{width:100%;height:96vh;grid-template-rows:auto 1fr auto}.garment-modal-head{padding:16px}.garment-modal-head h2{font-size:22px}.garment-modal-body{grid-template-columns:1fr;grid-template-rows:minmax(250px,1fr) auto;overflow:auto}.garment-info{padding:16px 18px;border-left:0;border-top:1px solid #e7dfd2}.garment-info h3{font-size:18px;margin:5px 0}.garment-info p{margin:4px 0}.garment-spec{margin:8px 0}.garment-spec div{padding:7px 0}.garment-info .action{margin-top:8px}.garment-modal-foot{padding:9px 14px;font-size:7px}.info-card{padding:32px 22px}.fabric-library{grid-template-columns:repeat(4,minmax(0,1fr))}.topnav{gap:10px}.topnav button{font-size:8px;letter-spacing:.8px}}
+
 </style>
 </head>
 <body>
 <div id="app">
-<header><div class="brand"><div class="brandmark">A</div><div><div class="brandname">ATELIER</div><div class="brandtag">THE MODERN TAILORING HOUSE</div></div></div><nav class="topnav"><span>THE HOUSE</span><span>MADE TO MEASURE</span><span>FABRIC LIBRARY</span></nav><div class="header-right"><span class="visit">PRIVATE FITTING EXPERIENCE</span><button class="bag" id="measureBtn">MY MEASUREMENTS</button></div></header>
+<header><div class="brand"><div class="brandmark">A</div><div><div class="brandname">ATELIER</div><div class="brandtag">THE MODERN TAILORING HOUSE</div></div></div><nav class="topnav" aria-label="Main navigation"><button type="button" data-nav="house">THE HOUSE</button><button type="button" data-nav="measure">MADE TO MEASURE</button><button type="button" data-nav="fabrics">FABRIC LIBRARY</button></nav><div class="header-right"><span class="visit">PRIVATE FITTING EXPERIENCE</span><button class="bag" id="measureBtn">MY MEASUREMENTS</button></div></header>
 <main>
 <aside class="leftpanel"><div class="eyebrow" id="panelEyebrow">Personal tailoring · FIT PROFILE</div><h1 id="panelHeading">Your measurements.<br><em>Your silhouette.</em></h1><p class="intro" id="panelIntro">Enter your measurements in centimetres. The fitting model will use them to adjust the proportions of your tailored look.</p>
 <div class="progress" id="progress"><i class="active"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -76,47 +134,18 @@ body.vc-mode{background:#090817;color:#f6f0ff}body.vc-mode header{background:#0c
 <button class="step" data-step="5"><span class="num">06</span><span><strong>The finishing</strong><small>Buttons & small details</small></span></button>
 </div><div class="rule"></div><div id="options"></div><button class="action" id="nextBtn">START WITH THE BLAZER →</button><button class="action secondary" id="walkBtn">EXPLORE THE ATELIER</button>
 </aside>
-<section class="scene"><canvas id="world"></canvas><div class="scene-top"><div class="scene-label"><strong>THE FITTING SALON</strong><small>NO. 01 — SAVILE ROW COLLECTION</small></div><div class="scene-hint">WALK TO A DISPLAY · PRESS E TO INTERACT</div></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> MOVE <span style="margin-left:8px" class="key">MOUSE</span> LOOK <span style="margin-left:8px" class="key">SHIFT</span> WALK FASTER <span style="margin-left:8px">SCROLL TO ZOOM · DOUBLE-CLICK TO RESET</span></div><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="modalbox"><div class="eyebrow">Your personal commission</div><h2>Your look, made yours.</h2><p id="modalText">Your selections are saved in this session. This is a visual concept shop; checkout and payment are not connected yet.</p><div class="modalactions"><button class="action secondary" id="closeModal">KEEP EXPLORING</button><button class="action" id="confirmLook">SAVE MY LOOK</button></div></div></div></section>
+<section class="scene"><canvas id="world"></canvas><div class="scene-top"><div class="scene-label"><strong>THE FITTING SALON</strong><small>NO. 01 — SAVILE ROW COLLECTION</small></div><div class="scene-hint">WALK TO A DISPLAY · PRESS E TO INTERACT</div></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> MOVE <span style="margin-left:8px" class="key">MOUSE</span> LOOK <span style="margin-left:8px" class="key">SHIFT</span> WALK FASTER <span style="margin-left:8px">SCROLL TO ZOOM · DOUBLE-CLICK TO RESET</span></div><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="modalbox"><div class="eyebrow">Your personal commission</div><h2>Your look, made yours.</h2><p id="modalText">Your selections are saved in this session. This is a visual concept shop; checkout and payment are not connected yet.</p><div class="modalactions"><button class="action secondary" id="closeModal">KEEP EXPLORING</button><button class="action" id="confirmLook">SAVE MY LOOK</button></div></div></div>
+<div class="garment-modal" id="garmentModal" aria-hidden="true">
+ <div class="garment-modal-shell">
+  <div class="garment-modal-head"><div><div class="eyebrow">ATELIER · 3D GARMENT STUDY</div><h2 id="garmentModalTitle">The blazer</h2><p id="garmentModalMeta">A closer look at the cut, cloth and finish.</p></div><button class="modal-close" id="closeGarment3D" aria-label="Close 3D view">×</button></div>
+  <div class="garment-modal-body"><div class="garment-stage"><canvas id="garmentWorld" aria-label="Interactive 3D garment preview"></canvas><div class="stage-caption">DRAG TO ROTATE · SCROLL TO ZOOM</div></div><aside class="garment-info"><div class="eyebrow">CURRENT SELECTION</div><h3 id="garmentSelection">Midnight navy</h3><p id="garmentDescription">Explore the garment in a dedicated 3D view.</p><div class="garment-spec" id="garmentSpec"></div><button class="action" id="backToOptions">EDIT THIS GARMENT</button></aside></div>
+  <div class="garment-modal-foot"><span>MADE TO MEASURE · SAVILE ROW INSPIRATION</span><span>WEBGL 3D PREVIEW</span></div>
+ </div>
+</div>
+<div class="info-modal" id="infoModal" aria-hidden="true"><div class="info-card"><button class="modal-close" id="closeInfo" aria-label="Close">×</button><div class="eyebrow" id="infoEyebrow">THE HOUSE</div><h2 id="infoTitle">Considered tailoring. Personal by design.</h2><p id="infoText">A modern made-to-measure experience built around cloth, proportion and the details that make a garment yours.</p><div id="fabricLibrary" class="fabric-library" hidden></div><button class="action" id="infoAction">START A FITTING</button></div></div></section>
 <aside class="rightpanel"><div class="eyebrow">Your commission</div><div class="righttitle">The lookbook</div><p class="rightsub">A live record of your choices, styled to your taste.</p><div class="preview"></div><div id="summary"></div><button class="action" id="reviewBtn">REVIEW YOUR LOOK</button><p class="notice">A personal design preview only. Measurements and fabric selections stay in this browser session; final fit is confirmed with a tailor.</p></aside>
 </main></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-/* Convert the walk-through salon into a focused made-to-measure fitting studio.
-   Garment geometry and all existing tailoring controls remain intact. */
-(function atelierConfiguratorStudio(){
-  document.body.classList.remove('vc-mode');
-  const title=document.querySelector('.scene-label strong');
-  const subtitle=document.querySelector('.scene-label small');
-  const hint=document.querySelector('.scene-hint');
-  if(title) title.textContent='THE FITTING STUDIO';
-  if(subtitle) subtitle.textContent='NO. 01 — SAVILE ROW COLLECTION';
-  if(hint) hint.textContent='DRAG TO ROTATE · SCROLL TO ZOOM';
-  const intro=document.getElementById('panelIntro');
-  if(intro) intro.textContent='Choose the cut, cloth and finishing details. Your made-to-measure look updates in the fitting studio as you customise it.';
-  const walkButton=document.getElementById('walkBtn');
-  if(walkButton) walkButton.hidden=true;
-  if(typeof scene!=='undefined' && typeof avatar!=='undefined' && typeof THREE!=='undefined'){
-    scene.background=new THREE.Color('#e9e3d8');
-    scene.fog=null;
-    scene.children.forEach(object=>{
-      if(object!==avatar && !object.isLight) object.visible=false;
-    });
-    const studioMat=new THREE.MeshStandardMaterial({color:'#e8e0d2',roughness:.92});
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),studioMat);
-    floor.rotation.x=-Math.PI/2;floor.position.y=-.075;floor.receiveShadow=true;scene.add(floor);
-    const wall=new THREE.Mesh(new THREE.PlaneGeometry(18,9),new THREE.MeshStandardMaterial({color:'#eee9df',roughness:.98}));
-    wall.position.set(0,3.5,-2.7);scene.add(wall);
-    const plinthMat=new THREE.MeshStandardMaterial({color:'#d8cbb7',roughness:.48,metalness:.08});
-    const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.08,.13,96),plinthMat);
-    plinth.position.set(0,-.005,0);plinth.receiveShadow=true;plinth.castShadow=true;scene.add(plinth);
-    const trim=new THREE.Mesh(new THREE.TorusGeometry(1.035,.012,8,96),new THREE.MeshStandardMaterial({color:'#b99a68',metalness:.65,roughness:.3}));
-    trim.rotation.x=Math.PI/2;trim.position.y=.064;scene.add(trim);
-    avatar.position.set(0,0,0);avatar.rotation.set(0,0,0);
-    stationView=true;orbitAngle=0;cameraDistance=4.55;
-    camera.position.set(0,1.65,4.55);camera.lookAt(0,1.08,0);
-  }
-})();
-
-</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
@@ -126,6 +155,7 @@ import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exam
 import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
 const $=s=>document.querySelector(s);
 const state={step:-1,bag:[],walk:false,measurements:{height:178,chest:100,waist:84,hips:100,shoulder:46,sleeve:63,neck:39,inseam:82},choices:{
 blazer:{style:'Single breasted',lapel:'Notch lapel',cloth:'Midnight navy',pattern:'Plain',buttons:'Horn',fit:'Regular',pockets:'Flap pockets',vent:'Single vent'},
