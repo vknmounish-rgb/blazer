@@ -199,11 +199,11 @@ function openGarmentModal(key){
  $('#garmentSelection').textContent=primary;
  $('#garmentDescription').textContent=descriptions[key];
  const spec=key==='human'?[['MODEL','High-detail rigged human'],['SURFACE','PBR skin and fabric'],['FIT','Your saved measurements'],['VIEW','Full-body fitting']]:
- key==='blazer'?[['CUT',current.style],['LAPEL',current.lapel],['CLOTH',current.cloth],['FIT',current.fit]]:
- key==='trousers'?[['CUT',current.cut],['RISE',current.waist],['PLEATS',current.pleats],['HEM',current.hem]]:
+ key==='blazer'?[['CUT',current.style],['LAPEL',current.lapel],['CLOTH',current.cloth],['FABRIC',current.fabric],['FIT',current.fit]]:
+ key==='trousers'?[['CUT',current.cut],['RISE',current.waist],['FABRIC',current.fabric],['PLEATS',current.pleats],['HEM',current.hem]]:
  key==='shoes'?[['STYLE',current.style],['LEATHER',current.leather],['SOLE',current.sole]]:
- key==='shirt'?[['COLLAR',current.collar],['CLOTH',current.cloth],['CUFF',current.cuff]]:
- key==='tie'?[['STYLE',current.style],['SILK',current.cloth],['PATTERN',current.pattern]]:
+ key==='shirt'?[['COLLAR',current.collar],['CLOTH',current.cloth],['FABRIC',current.fabric],['CUFF',current.cuff]]:
+ key==='tie'?[['STYLE',current.style],['SILK',current.cloth],['WEAVE',current.fabric],['PATTERN',current.pattern]]:
  [['BUTTON',current.button],['POCKET SQUARE',current.pocket],['MONOGRAM',current.monogram]];
  $('#garmentSpec').innerHTML=spec.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('');
  const modal=$('#garmentModal');modal.classList.add('open');modal.setAttribute('aria-hidden','false');
