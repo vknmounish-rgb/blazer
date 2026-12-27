@@ -645,7 +645,7 @@ function loadRiggedTailor(){
   const bounds=new THREE.Box3().setFromObject(root),height=bounds.max.y-bounds.min.y;
   const skinned=[];root.traverse(node=>{if(node.isSkinnedMesh)skinned.push(node)});
   if(!(height>0)||!skinned.length){window.__atelierRigStatus='invalid-model';console.warn('Rigged fitting model did not contain a usable skinned mesh.');return}
-  const scale=4.4/height;root.scale.setScalar(scale);root.position.y=-bounds.min.y*scale;
+  const scale=4.4/height;const modelCenter=bounds.getCenter(new THREE.Vector3());root.scale.setScalar(scale);root.position.set(-modelCenter.x*scale,-bounds.min.y*scale,-modelCenter.z*scale);
   root.traverse(node=>{
    if(node.isMesh){node.castShadow=true;node.receiveShadow=true;const mats=Array.isArray(node.material)?node.material:[node.material];const label=(node.name+' '+mats.map(m=>m?.name||'').join(' ')).toLowerCase();if(/t.?shirt|shorts|underwear|base.?clothing/.test(label))node.visible=false;mats.forEach(mat=>{if(mat&&'roughness'in mat){mat.roughness=Math.max(.48,mat.roughness||.5);mat.envMapIntensity=.9}})}
   });
