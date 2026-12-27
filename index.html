@@ -215,16 +215,16 @@ function openGarmentModal(key){
  if(!garmentRenderer){
   const c=$('#garmentWorld');
   try{
-   garmentRenderer=new THREE.WebGLRenderer({canvas:c,antialias:false,alpha:true,powerPreference:'low-power'});
-   garmentRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));garmentRenderer.outputColorSpace=THREE.SRGBColorSpace;garmentRenderer.toneMapping=THREE.ACESFilmicToneMapping;garmentRenderer.toneMappingExposure=1.08;
-   garmentScene=new THREE.Scene();garmentScene.background=new THREE.Color('#e9e2d6');
+   garmentRenderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,powerPreference:'high-performance'});
+   garmentRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));garmentRenderer.outputColorSpace=THREE.SRGBColorSpace;garmentRenderer.toneMapping=THREE.ACESFilmicToneMapping;garmentRenderer.toneMappingExposure=1.02;garmentRenderer.shadowMap.enabled=true;garmentRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+   garmentScene=new THREE.Scene();garmentScene.background=new THREE.Color('#e9e2d6');garmentScene.environment=scene.environment;
    garmentCamera=new THREE.PerspectiveCamera(32,1,.1,50);
    garmentScene.add(new THREE.HemisphereLight('#fff9ef','#827564',2.15));
-   const keyLight=new THREE.DirectionalLight('#fff0d7',3.2);keyLight.position.set(-3,5,4);garmentScene.add(keyLight);
-   const fillLight=new THREE.DirectionalLight('#d5e3f2',1.25);fillLight.position.set(3,2,2);garmentScene.add(fillLight);
-   const rimLight=new THREE.DirectionalLight('#e2c18d',2.1);rimLight.position.set(0,3,-4);garmentScene.add(rimLight);
-   const floor=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshStandardMaterial({color:'#e1d8c9',roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.y=-.105;garmentScene.add(floor);
-   const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.83,.9,.09,72),new THREE.MeshStandardMaterial({color:'#d4c6b0',roughness:.48,metalness:.08}));plinth.position.y=-.055;garmentScene.add(plinth);
+   const keyLight=new THREE.DirectionalLight('#fff0d7',3.0);keyLight.position.set(-3,5,4);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.bias=-.00012;keyLight.shadow.camera.left=-3;keyLight.shadow.camera.right=3;keyLight.shadow.camera.top=5;keyLight.shadow.camera.bottom=-2;garmentScene.add(keyLight);
+   const fillLight=new THREE.DirectionalLight('#d5e3f2',1.05);fillLight.position.set(3,2,2);garmentScene.add(fillLight);
+   const rimLight=new THREE.DirectionalLight('#e2c18d',1.75);rimLight.position.set(0,3,-4);garmentScene.add(rimLight);garmentScene.add(new THREE.HemisphereLight('#fff8ed','#756b60',.48));
+   const floor=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshStandardMaterial({color:'#e1d8c9',roughness:.94}));floor.rotation.x=-Math.PI/2;floor.position.y=-.105;floor.receiveShadow=true;garmentScene.add(floor);
+   const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.83,.9,.09,72),new THREE.MeshStandardMaterial({color:'#d4c6b0',roughness:.52,metalness:.04}));plinth.position.y=-.055;plinth.receiveShadow=true;plinth.castShadow=true;garmentScene.add(plinth);
    const rim=new THREE.Mesh(new THREE.TorusGeometry(.86,.012,8,72),new THREE.MeshStandardMaterial({color:'#b8955e',metalness:.65,roughness:.3}));rim.rotation.x=Math.PI/2;rim.position.y=-.008;garmentScene.add(rim);
   }catch(e){$('#garmentDescription').textContent='Your browser could not create the 3D study view. The main fitting preview remains available.';console.warn('Garment preview renderer unavailable',e);return}
  }
@@ -237,7 +237,7 @@ function openGarmentModal(key){
   const cloned=mats.map(m=>{const c=m.clone();if(category&&key!=='human'&&category!==key){c.transparent=true;c.opacity=.12;c.depthWrite=false}else if(category===key){if('emissive'in c){c.emissive=new THREE.Color('#8a7048');c.emissiveIntensity=.07}if('roughness'in c)c.roughness=Math.max(.28,c.roughness||.5)}return c});
   node.material=Array.isArray(node.material)?cloned:cloned[0];
  });
- garmentScene.add(garmentModel);garmentDistance=key==='human'?4.5:key==='shoes'?3.0:key==='tie'?3.35:4.05;garmentBaseDistance=garmentDistance;garmentPitch=.02;garmentDetail=false;garmentAutoTurn=false;document.querySelector('[data-garment-detail]').classList.remove('active');document.querySelector('[data-garment-detail]').setAttribute('aria-pressed','false');document.querySelector('[data-garment-auto]').classList.remove('active');document.querySelector('[data-garment-auto]').setAttribute('aria-pressed','false');setGarmentView('front');updateGarmentCamera();
+ garmentScene.add(garmentModel);garmentDistance=key==='human'?4.35:key==='shoes'?3.0:key==='tie'?3.35:4.05;garmentBaseDistance=garmentDistance;garmentPitch=.02;garmentDetail=false;garmentAutoTurn=false;document.querySelector('[data-garment-detail]').classList.remove('active');document.querySelector('[data-garment-detail]').setAttribute('aria-pressed','false');document.querySelector('[data-garment-auto]').classList.remove('active');document.querySelector('[data-garment-auto]').setAttribute('aria-pressed','false');setGarmentView('front');updateGarmentCamera();
  const resize=()=>{if(!garmentRenderer)return;const w=Math.max(1,$('#garmentWorld').clientWidth),h=Math.max(1,$('#garmentWorld').clientHeight);garmentRenderer.setSize(w,h,false);garmentCamera.aspect=w/h;garmentCamera.updateProjectionMatrix()};
  resize();if(!garmentResizeBound){window.addEventListener('resize',resize);garmentResizeBound=true}
  cancelAnimationFrame(garmentRaf);
@@ -691,7 +691,7 @@ function loadRiggedTailor(){
   if(!(height>0)||!skinned.length){window.__atelierRigStatus='invalid-model';console.warn('Rigged fitting model did not contain a usable skinned mesh.');return}
   const scale=4.4/height;riggedBaseScale=scale;const modelCenter=bounds.getCenter(new THREE.Vector3());root.scale.setScalar(scale);root.position.set(-modelCenter.x*scale,-bounds.min.y*scale,-modelCenter.z*scale);
   root.traverse(node=>{
-   if(node.isMesh){node.castShadow=true;node.receiveShadow=true;const mats=Array.isArray(node.material)?node.material:[node.material];const label=(node.name+' '+mats.map(m=>m?.name||'').join(' ')).toLowerCase();if(/t.?shirt|shorts|underwear|base.?clothing/.test(label))node.visible=false;mats.forEach(mat=>{if(mat&&'roughness'in mat){mat.roughness=Math.max(.48,mat.roughness||.5);mat.envMapIntensity=.9}})}
+   if(node.isMesh){node.castShadow=true;node.receiveShadow=true;const mats=Array.isArray(node.material)?node.material:[node.material];const label=(node.name+' '+mats.map(m=>m?.name||'').join(' ')).toLowerCase();if(/t.?shirt|shorts|underwear|base.?clothing/.test(label))node.visible=false;mats.forEach(mat=>{if(mat&&'roughness'in mat){const skinSurface=/skin|body|face|head|arm|leg/i.test(label);mat.roughness=skinSurface?.57:Math.max(.48,mat.roughness||.5);mat.metalness=skinSurface?0:(mat.metalness||0);mat.envMapIntensity=skinSurface?1.08:.95;if(skinSurface){mat.bumpMap=skinDetail;mat.bumpScale=.0045;if('clearcoat'in mat){mat.clearcoat=.035;mat.clearcoatRoughness=.72}if('sheen'in mat){mat.sheen=.08;mat.sheenRoughness=.86}if('ior'in mat)mat.ior=1.38;if('thickness'in mat)mat.thickness=.045}mat.needsUpdate=true}})}
   });
   avatar.add(root);riggedModelRoot=root;applyMeasurements();
   // Replace only the procedural body surfaces; retain the bespoke garment geometry and its articulated sleeves.
