@@ -175,7 +175,7 @@ shirt:{title:'The shirt',groups:[['Collar','collar',['Cutaway','Spread','Button 
 tie:{title:'The tie',groups:[['Shape','style',['Classic tie','Slim tie','Bow tie','No tie']],['Silk colour','cloth',['Burgundy silk','Navy silk','Forest green','Champagne','Black']],['Pattern','pattern',['Plain','Repp stripe','Micro dot','Paisley']]],swatches:{cloth:{'Burgundy silk':'#713342','Navy silk':'#243b57','Forest green':'#345343','Champagne':'#b69a67','Black':'#222222'}}},
 finish:{title:'The finishing touches',groups:[['Button finish','button',['Dark horn','Brass','Mother of pearl','Black corozo']],['Pocket square','pocket',['White linen','Burgundy silk','Navy edge','None']],['Monogram','monogram',['None','Inside jacket','Cuff initials']]],swatches:{button:{'Dark horn':'#473a2d','Brass':'#a9854d','Mother of pearl':'#d9d3c5','Black corozo':'#242424'}}}
 };
-function renderOptions(){if(state.step===-1){$('#panelEyebrow').textContent='Personal tailoring · FIT PROFILE';$('#panelHeading').innerHTML='Your measurements.<br><em>Your silhouette.</em>';$('#panelIntro').textContent='Enter your measurements in centimetres. The fitting model will use them to adjust the proportions of your tailored look.';$('#options').innerHTML='<div class="eyebrow">Your fit profile · centimetres</div><div class="measure-unit">Use a soft tape measure. Enter your own measurements; you can change them at any time.</div><div class="measure-grid">'+[['height','Height',145,210],['chest','Chest',70,150],['waist','Waist',55,140],['hips','Seat / hips',70,150],['shoulder','Shoulder width',35,60],['sleeve','Sleeve length',45,85],['neck','Neck',28,55],['inseam','Inside leg',55,100]].map(([id,label,min,max])=>'<div class="measure-field"><label for="m-'+id+'">'+label+' (cm)</label><input id="m-'+id+'" type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="0.5" value="'+state.measurements[id]+'" data-measure="'+id+'"></div>').join('')+'</div><div class="notice">For the best result, measure over light clothing and ask someone to help with shoulder, sleeve and inside-leg measurements. This visual model is an approximation, not a guaranteed garment pattern.</div>';$('#options').querySelectorAll('[data-measure]').forEach(input=>input.onchange=()=>{const v=Number(input.value);if(Number.isFinite(v)&&v>0){state.measurements[input.dataset.measure]=v;applyMeasurements();renderSummary();toast('Fit profile updated')}});return}const key=steps[state.step],cfg=data[key],current=state.choices[key];$('#panelEyebrow').textContent='Personal tailoring · '+String(state.step+2).padStart(2,'0')+' / 07';$('#panelHeading').innerHTML='Build your<br><em>signature look.</em>';$('#panelIntro').textContent='Choose every detail and see your outfit take shape in the fitting studio in real time.';$('#options').innerHTML='<div class="eyebrow">Step '+String(state.step+2).padStart(2,'0')+' · '+cfg.title+'</div>'+cfg.groups.map(([label,prop,vals])=>'<div class="fieldlabel">'+label+'</div>'+((prop==='cloth'||prop==='leather')?'<div class="palette">'+((prop==='leather'?[['Black calf','#211f1e'],['Dark brown','#4c3025'],['Tan','#a66c3e'],['Oxblood','#542a2c'],['Chestnut','#754b32'],['Burgundy','#642f3c'],['Mid brown','#68432e'],['Cordovan','#3e2427']]:fabricPalette).map(([name,hex],i)=>'<button class="palette-item fabric-roll '+(current[prop]===name?'selected':'')+'" title="'+name+'" aria-label="'+name+'" aria-pressed="'+(current[prop]===name)+'" data-prop="'+prop+'" data-val="'+name+'"><span class="roll-stage"><span class="palette-chip" style="--cloth:'+hex+';background:linear-gradient(135deg,'+hex+',#ffffff22 35%,'+hex+' 68%,#00000022)"></span><span class="roll-edge" style="--cloth:'+hex+'"></span></span><span>'+name+'</span><small class="fabric-code">'+(prop==='leather'?'LEATHER':'WOOL / CLOTH')+'</small></button>').join('')+'</div><div class="fabric-note">Select a fabric roll to apply its colour and woven finish to this garment only. Every garment has an independent cloth selection.</div>'):cfg.swatches[prop]?'<div class="swatches">'+vals.map(v=>'<button class="swatch '+(current[prop]===v?'selected':'')+'" title="'+v+'" aria-label="'+v+'" data-prop="'+prop+'" data-val="'+v+'" style="background:'+cfg.swatches[prop][v]+'"></button>').join('')+'</div>':'<div class="choices">'+vals.map(v=>'<button class="choice '+(current[prop]===v?'selected':'')+'" data-prop="'+prop+'" data-val="'+v+'">'+v+'</button>').join('')+'</div>')).join('')+'<div class="notice">Your choice updates the matching garment on the 3D fitting model.</div>';$('#options').querySelectorAll('[data-prop]').forEach(b=>b.onclick=()=>{current[b.dataset.prop]=b.dataset.val;chargeDemo();completeStar(state.step);renderOptions();updateAvatar();renderSummary()})}
+function renderOptions(){if(state.step===-1){$('#panelEyebrow').textContent='Personal tailoring · FIT PROFILE';$('#panelHeading').innerHTML='Your measurements.<br><em>Your silhouette.</em>';$('#panelIntro').textContent='Enter your measurements in centimetres. The fitting model will use them to adjust the proportions of your tailored look.';$('#options').innerHTML='<div class="eyebrow">Your fit profile · centimetres</div><div class="measure-unit">Use a soft tape measure. Enter your own measurements; you can change them at any time.</div><div class="measure-grid">'+[['height','Height',145,210],['chest','Chest',70,150],['waist','Waist',55,140],['hips','Seat / hips',70,150],['shoulder','Shoulder width',35,60],['sleeve','Sleeve length',45,85],['neck','Neck',28,55],['inseam','Inside leg',55,100]].map(([id,label,min,max])=>'<div class="measure-field"><label for="m-'+id+'">'+label+' (cm)</label><input id="m-'+id+'" type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="0.5" value="'+state.measurements[id]+'" data-measure="'+id+'"></div>').join('')+'</div><div class="notice">For the best result, measure over light clothing and ask someone to help with shoulder, sleeve and inside-leg measurements. This visual model is an approximation, not a guaranteed garment pattern.</div>';$('#options').insertAdjacentHTML('afterbegin','<button class="detail-view-button" type="button" id="openHuman3D">VIEW THE HUMAN FIT MODEL <span>3D</span></button>');$('#openHuman3D').onclick=()=>openGarmentModal('human');$('#options').querySelectorAll('[data-measure]').forEach(input=>input.onchange=()=>{const v=Number(input.value);if(Number.isFinite(v)&&v>0){state.measurements[input.dataset.measure]=v;applyMeasurements();renderSummary();toast('Fit profile updated')}});return}const key=steps[state.step],cfg=data[key],current=state.choices[key];$('#panelEyebrow').textContent='Personal tailoring · '+String(state.step+2).padStart(2,'0')+' / 07';$('#panelHeading').innerHTML='Build your<br><em>signature look.</em>';$('#panelIntro').textContent='Choose every detail and see your outfit take shape in the fitting studio in real time.';$('#options').innerHTML='<div class="eyebrow">Step '+String(state.step+2).padStart(2,'0')+' · '+cfg.title+'</div>'+cfg.groups.map(([label,prop,vals])=>'<div class="fieldlabel">'+label+'</div>'+((prop==='cloth'||prop==='leather')?'<div class="palette">'+((prop==='leather'?[['Black calf','#211f1e'],['Dark brown','#4c3025'],['Tan','#a66c3e'],['Oxblood','#542a2c'],['Chestnut','#754b32'],['Burgundy','#642f3c'],['Mid brown','#68432e'],['Cordovan','#3e2427']]:fabricPalette).map(([name,hex],i)=>'<button class="palette-item fabric-roll '+(current[prop]===name?'selected':'')+'" title="'+name+'" aria-label="'+name+'" aria-pressed="'+(current[prop]===name)+'" data-prop="'+prop+'" data-val="'+name+'"><span class="roll-stage"><span class="palette-chip" style="--cloth:'+hex+';background:linear-gradient(135deg,'+hex+',#ffffff22 35%,'+hex+' 68%,#00000022)"></span><span class="roll-edge" style="--cloth:'+hex+'"></span></span><span>'+name+'</span><small class="fabric-code">'+(prop==='leather'?'LEATHER':'WOOL / CLOTH')+'</small></button>').join('')+'</div><div class="fabric-note">Select a fabric roll to apply its colour and woven finish to this garment only. Every garment has an independent cloth selection.</div>'):cfg.swatches[prop]?'<div class="swatches">'+vals.map(v=>'<button class="swatch '+(current[prop]===v?'selected':'')+'" title="'+v+'" aria-label="'+v+'" data-prop="'+prop+'" data-val="'+v+'" style="background:'+cfg.swatches[prop][v]+'"></button>').join('')+'</div>':'<div class="choices">'+vals.map(v=>'<button class="choice '+(current[prop]===v?'selected':'')+'" data-prop="'+prop+'" data-val="'+v+'">'+v+'</button>').join('')+'</div>')).join('')+'<div class="notice">Your choice updates the matching garment on the 3D fitting model.</div>';$('#options').insertAdjacentHTML('afterbegin','<button class="detail-view-button" type="button" id="openGarment3D">VIEW '+cfg.title.toUpperCase()+' IN 3D <span>↗</span></button>');$('#openGarment3D').onclick=()=>openGarmentModal(key);$('#options').querySelectorAll('[data-prop]').forEach(b=>b.onclick=()=>{current[b.dataset.prop]=b.dataset.val;chargeDemo();completeStar(state.step);renderOptions();updateAvatar();renderSummary()})}
 function renderSteps(){document.querySelectorAll('.step').forEach((b)=>{const idx=Number(b.dataset.step);b.classList.toggle('active',idx===state.step);b.classList.toggle('done',idx<state.step);b.querySelector('.num').textContent=idx<state.step?'✓':String(idx+2).padStart(2,'0')});$('#progress').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<=state.step+1?'active':'')+'"></i>').join('');$('#nextBtn').textContent=state.step===-1?'START WITH THE BLAZER →':state.step===5?'REVIEW YOUR LOOK →':'NEXT: '+data[steps[state.step+1]].title.toUpperCase()+' →';}
 function renderSummary(){const labels=['blazer','trousers','shoes','shirt','tie','finish'];$('#summary').innerHTML='<div class="lookrow"><span>Fit profile</span><b>'+state.measurements.height+' cm · chest '+state.measurements.chest+' cm</b></div>'+labels.map(k=>{let c=state.choices[k],v=[c.style||c.cut||c.collar||c.button,c.cloth||c.leather||c.lapel,c.pattern].filter(Boolean).slice(0,3).join(' · ');return '<div class="lookrow"><span>'+data[k].title+'</span><b>'+v+'</b></div>'}).join('')}
 function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
@@ -185,6 +185,93 @@ $('#measureBtn').onclick=()=>{state.step=-1;renderOptions();renderSteps()};
 $('#reviewBtn').onclick=openReview;$('#closeModal').onclick=()=>$('#modal').classList.remove('open');
 $('#confirmLook').onclick=()=>{state.bag.push({measurements:{...state.measurements},choices:JSON.parse(JSON.stringify(state.choices))});$('#modal').classList.remove('open');toast('Your look has been saved to this session')};
 function openReview(){$('#modalText').textContent='Your look and fit profile are ready for a personal consultation. This demo keeps selections in the current browser session. It does not create a physical sewing pattern or place an order.';$('#modal').classList.add('open')}
+
+let garmentRenderer=null,garmentScene=null,garmentCamera=null,garmentModel=null,garmentRaf=0,garmentAngle=0,garmentDistance=4.1,garmentPointer=false,garmentLastX=0;
+function garmentKeyFromNode(node,root){let p=node;while(p&&p!==root){const n=(p.name||'').toLowerCase();if(n.includes('jacket')||n.includes('sleeve'))return 'blazer';if(n.includes('trouser')||n.includes('knee'))return 'trousers';if(n.includes('shoe'))return 'shoes';if(n.includes('shirt')||n.includes('cuff'))return 'shirt';if(n.includes('tie'))return 'tie';if(n.includes('details'))return 'finish';p=p.parent}return null}
+function openGarmentModal(key){
+ const labels={human:'The fitting model',blazer:'The blazer',trousers:'The trousers',shoes:'The shoes',shirt:'The shirt',tie:'The tie',finish:'The finishing details'};
+ const descriptions={human:'A high-detail, rigged fitting model with realistic skin and PBR materials. Your measurements shape the tailored silhouette.',blazer:'A close study of the jacket silhouette, lapel roll, front quarters, pocket construction, buttons and cloth.',trousers:'Explore the trouser rise, leg shape, pleats, waistband, crease, hem and made-to-measure proportions.',shoes:'A detailed view of the shoe last, toe shape, welt, sole, heel and selected leather finish.',shirt:'Inspect the shirt front, collar shape, cuffs, placket and cloth finish.',tie:'View the tie blade, knot, width, silk colour and selected pattern.',finish:'Inspect the finishing details, buttons, pocket square and monogram treatment.'};
+ const keyChoice=key==='human'?'blazer':key;
+ const current=state.choices[keyChoice]||state.choices.blazer;
+ const primary=current.cloth||current.leather||current.lapel||current.button||current.style||current.cut||'Made to measure';
+ $('#garmentModalTitle').textContent=labels[key]||'Garment study';
+ $('#garmentModalMeta').textContent=descriptions[key]||'A closer look at the cut, cloth and finish.';
+ $('#garmentSelection').textContent=primary;
+ $('#garmentDescription').textContent=descriptions[key];
+ const spec=key==='human'?[['MODEL','High-detail rigged human'],['SURFACE','PBR skin and fabric'],['FIT','Your saved measurements'],['VIEW','Full-body fitting']]:
+ key==='blazer'?[['CUT',current.style],['LAPEL',current.lapel],['CLOTH',current.cloth],['FIT',current.fit]]:
+ key==='trousers'?[['CUT',current.cut],['RISE',current.waist],['PLEATS',current.pleats],['HEM',current.hem]]:
+ key==='shoes'?[['STYLE',current.style],['LEATHER',current.leather],['SOLE',current.sole]]:
+ key==='shirt'?[['COLLAR',current.collar],['CLOTH',current.cloth],['CUFF',current.cuff]]:
+ key==='tie'?[['STYLE',current.style],['SILK',current.cloth],['PATTERN',current.pattern]]:
+ [['BUTTON',current.button],['POCKET SQUARE',current.pocket],['MONOGRAM',current.monogram]];
+ $('#garmentSpec').innerHTML=spec.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('');
+ const modal=$('#garmentModal');modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+ if(!garmentRenderer){
+  const c=$('#garmentWorld');
+  try{
+   garmentRenderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,powerPreference:'low-power'});
+   garmentRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+   garmentRenderer.outputColorSpace=THREE.SRGBColorSpace;garmentRenderer.toneMapping=THREE.ACESFilmicToneMapping;garmentRenderer.toneMappingExposure=1.12;
+   garmentScene=new THREE.Scene();garmentScene.background=new THREE.Color('#e9e2d6');
+   garmentCamera=new THREE.PerspectiveCamera(34,1,.1,50);garmentCamera.position.set(0,1.25,garmentDistance);
+   garmentScene.add(new THREE.HemisphereLight('#fff9ef','#827564',2.0));
+   const keyLight=new THREE.DirectionalLight('#fff0d7',3.1);keyLight.position.set(-3,5,4);keyLight.castShadow=true;garmentScene.add(keyLight);
+   const fillLight=new THREE.DirectionalLight('#d5e3f2',1.35);fillLight.position.set(3,2,2);garmentScene.add(fillLight);
+   const rimLight=new THREE.PointLight('#d9b982',28,8,2);rimLight.position.set(0,3,-2);garmentScene.add(rimLight);
+   const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.83,.9,.09,72),new THREE.MeshStandardMaterial({color:'#d4c6b0',roughness:.48,metalness:.08}));plinth.position.y=-.055;garmentScene.add(plinth);
+   const rim=new THREE.Mesh(new THREE.TorusGeometry(.86,.012,8,72),new THREE.MeshStandardMaterial({color:'#b8955e',metalness:.65,roughness:.3}));rim.rotation.x=Math.PI/2;rim.position.y=-.008;garmentScene.add(rim);
+  }catch(e){$('#garmentDescription').textContent='Your browser could not create a second 3D view. The main fitting preview remains available.';console.warn('Garment preview renderer unavailable',e);return}
+ }
+ if(garmentModel){garmentScene.remove(garmentModel);garmentModel=null}
+ avatar.updateMatrixWorld(true);
+ garmentModel=avatar.clone(true);garmentModel.position.set(0,0,0);garmentModel.rotation.set(0,0,0);
+ const oldRig=garmentModel.getObjectByName('atelier-rigged-human');if(oldRig)oldRig.parent.remove(oldRig);
+ if(riggedModelRoot){const human=cloneSkeleton(riggedModelRoot);human.name='atelier-rigged-human';garmentModel.add(human)}
+ garmentModel.traverse(node=>{
+  if(!node.isMesh)return;
+  const category=garmentKeyFromNode(node,garmentModel);
+  const mats=Array.isArray(node.material)?node.material:[node.material];
+  const cloned=mats.map(m=>{const c=m.clone();if(category&&key!=='human'&&category!==key){c.transparent=true;c.opacity=.24;c.depthWrite=false}else if(category===key){if('emissive'in c){c.emissive=new THREE.Color('#6b4c20');c.emissiveIntensity=.1}}return c});
+  node.material=Array.isArray(node.material)?cloned:cloned[0];
+ });
+ garmentScene.add(garmentModel);garmentAngle=0;garmentDistance=key==='human'?4.45:4.1;
+ garmentCamera.position.set(0,1.25,garmentDistance);garmentCamera.lookAt(0,1.08,0);
+ const resize=()=>{if(!garmentRenderer)return;const w=Math.max(1,$('#garmentWorld').clientWidth),h=Math.max(1,$('#garmentWorld').clientHeight);garmentRenderer.setSize(w,h,false);garmentCamera.aspect=w/h;garmentCamera.updateProjectionMatrix()};
+ resize();window.addEventListener('resize',resize);
+ const loop=()=>{if(!modal.classList.contains('open'))return;garmentModel.rotation.y=garmentAngle;garmentRenderer.render(garmentScene,garmentCamera);garmentRaf=requestAnimationFrame(loop)};cancelAnimationFrame(garmentRaf);loop();
+}
+function closeGarmentModal(){const m=$('#garmentModal');m.classList.remove('open');m.setAttribute('aria-hidden','true');cancelAnimationFrame(garmentRaf);garmentPointer=false}
+$('#closeGarment3D').onclick=closeGarmentModal;
+$('#garmentModal').addEventListener('click',e=>{if(e.target===$('#garmentModal'))closeGarmentModal()});
+$('#backToOptions').onclick=()=>{closeGarmentModal();$('#options').scrollIntoView({behavior:'smooth',block:'start'})};
+const garmentCanvas=$('#garmentWorld');
+garmentCanvas.addEventListener('pointerdown',e=>{garmentPointer=true;garmentLastX=e.clientX;garmentCanvas.setPointerCapture(e.pointerId)});
+garmentCanvas.addEventListener('pointerup',()=>garmentPointer=false);garmentCanvas.addEventListener('pointercancel',()=>garmentPointer=false);
+garmentCanvas.addEventListener('pointermove',e=>{if(garmentPointer){garmentAngle+=(e.clientX-garmentLastX)*.008;garmentLastX=e.clientX}});
+garmentCanvas.addEventListener('wheel',e=>{e.preventDefault();garmentDistance=THREE.MathUtils.clamp(garmentDistance+Math.sign(e.deltaY)*.22,2.8,6.4);if(garmentCamera){garmentCamera.position.z=garmentDistance;garmentCamera.updateProjectionMatrix()}},{passive:false});
+function openInfo(type){
+ const modal=$('#infoModal'),library=$('#fabricLibrary'),action=$('#infoAction');
+ library.hidden=true;action.hidden=false;
+ if(type==='house'){
+  $('#infoEyebrow').textContent='THE ATELIER';$('#infoTitle').textContent='Considered tailoring. Personal by design.';
+  $('#infoText').textContent='A modern made-to-measure house inspired by Savile Row: thoughtful proportions, beautiful cloth and considered finishing. Build a look piece by piece, then review the full commission before speaking with a tailor.';
+  action.textContent='START A FITTING';
+ }else{
+  $('#infoEyebrow').textContent='THE FABRIC LIBRARY';$('#infoTitle').textContent='Find the cloth that feels like yours.';
+  $('#infoText').textContent='Explore the palette of wool, silk and leather finishes. Choose a cloth to apply it to the garment you are currently editing.';
+  library.hidden=false;action.hidden=true;
+  const targetKey=state.step<0?'blazer':steps[state.step],target=state.choices[targetKey],prop=targetKey==='shoes'?'leather':targetKey==='finish'?'button':'cloth';
+  library.innerHTML=fabricPalette.map(([name,hex])=>'<button type="button" data-library-fabric="'+name+'"><i style="background:linear-gradient(135deg,'+hex+',#ffffff33 38%,'+hex+' 70%,#00000022)"></i>'+name+'</button>').join('');
+  library.querySelectorAll('[data-library-fabric]').forEach(b=>b.onclick=()=>{const val=b.dataset.libraryFabric;if(target[prop]!==undefined){target[prop]=val;updateAvatar();renderOptions();renderSummary();$('#garmentSelection').textContent=val;closeInfo()}else toast('Choose a garment before applying this fabric')});
+ }
+ modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+}
+function closeInfo(){const m=$('#infoModal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
+$('#closeInfo').onclick=closeInfo;$('#infoModal').addEventListener('click',e=>{if(e.target===$('#infoModal'))closeInfo()});
+$('#infoAction').onclick=()=>{closeInfo();state.step=-1;renderOptions();renderSteps()};
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.nav==='measure'){state.step=-1;renderOptions();renderSteps()}else openInfo(b.dataset.nav)});
+
 $('#walkBtn').onclick=()=>{state.walk=!state.walk;toast(state.walk?'Explore mode: use WASD to walk around':'Fitting mode: choose your next garment')};
 
 // CINEMATIC ATELIER — physically based materials, detailed architecture and a real GLB fitting model
@@ -341,25 +428,25 @@ for(let i=0;i<17;i++){
 }
 faceLine([[-.23,.12,.04],[-.24,.04,.12],[-.235,-.08,.13]],.025,hair);
 faceLine([[.23,.12,.04],[.24,.04,.12],[.235,-.08,.13]],.025,hair);
-const arms=[],armElbows=[],legs=[],knees=[],shoeDisplays=[],cuffDisplays=[],jacket=new THREE.Group();body.add(jacket);const trousers=new THREE.Group();body.add(trousers);const shirt=new THREE.Group();body.add(shirt);const tie=new THREE.Group();body.add(tie);const details=new THREE.Group();body.add(details);
+const arms=[],armElbows=[],legs=[],knees=[],shoeDisplays=[],cuffDisplays=[],jacket=new THREE.Group();jacket.name='atelier-jacket';body.add(jacket);const trousers=new THREE.Group();trousers.name='atelier-trousers';body.add(trousers);const shirt=new THREE.Group();shirt.name='atelier-shirt';body.add(shirt);const tie=new THREE.Group();tie.name='atelier-tie';body.add(tie);const details=new THREE.Group();details.name='atelier-details';body.add(details);
 for(const side of [-1,1]){
- const shoulder=addGroup(body,side*.47,2.82,0);
+ const shoulder=addGroup(body,side*.47,2.82,0);shoulder.name='atelier-sleeve-'+(side<0?'left':'right');
  capsule(shoulder,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.08,-.43,0),.145,.125,skin);
  addSphere(shoulder,0,-.055,.005,.185,.17,.17,blazerMat);const upperSleeve=capsule(shoulder,new THREE.Vector3(0,0,.012),new THREE.Vector3(side*.08,-.43,.012),.153,.132,blazerMat);
  const elbow=addGroup(shoulder,side*.08,-.43,0);
  capsule(elbow,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.035,-.43,.025),.112,.082,skin);
  const lowerSleeve=capsule(elbow,new THREE.Vector3(0,0,.025),new THREE.Vector3(side*.035,-.43,.025),.119,.09,blazerMat);
- addSphere(elbow,side*.035,-.49,.045,.09,.12,.085,skin);const cuff=addGroup(elbow,side*.035,-.385,.025);cuffDisplays.push(cuff);
+ addSphere(elbow,side*.035,-.49,.045,.09,.12,.085,skin);const cuff=addGroup(elbow,side*.035,-.385,.025);cuff.name='atelier-cuff-'+(side<0?'left':'right');cuffDisplays.push(cuff);
  // A visible shirt cuff and small cuff buttons finish the sleeve opening.
  addCylinder(cuff,0,0,0,.091,.091,.065,shirtMat,28);
  for(let n=0;n<2;n++)addSphere(cuff,side*.075,-.012+n*.027,.045,.009,.009,.009,buttonMat);
  shoulder.userData.sleeve=upperSleeve;elbow.userData.sleeve=lowerSleeve;
  arms.push(shoulder);armElbows.push(elbow);
- const hip=addGroup(body,side*.22,1.72,0);
+ const hip=addGroup(body,side*.22,1.72,0);hip.name='atelier-trouser-leg-'+(side<0?'left':'right');
  capsule(hip,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.78,.015),.17,.135,trouserMat);
- const knee=addGroup(hip,0,-.78,.015);
+ const knee=addGroup(hip,0,-.78,.015);knee.name='atelier-trouser-knee-'+(side<0?'left':'right');
  capsule(knee,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.78,.035),.132,.105,trouserMat);
- const shoe=addGroup(knee,0,-.78,.035);shoeDisplays.push(shoe);
+ const shoe=addGroup(knee,0,-.78,.035);shoe.name='atelier-shoe-'+(side<0?'left':'right');shoeDisplays.push(shoe);
  legs.push(hip);knees.push(knee);
 }
 function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
@@ -553,7 +640,7 @@ function loadRiggedTailor(){
  window.__atelierRigStatus='loading';
  const loader=new GLTFLoader();
  loader.load('https://grab3d.com/dl/man-base-character-rigged/man-base-character-rigged.glb',gltf=>{
-  const root=gltf.scene;
+  const root=gltf.scene;root.name='atelier-rigged-human';
   root.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(root),height=bounds.max.y-bounds.min.y;
   const skinned=[];root.traverse(node=>{if(node.isSkinnedMesh)skinned.push(node)});
@@ -628,4 +715,21 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 animate();
 }
 renderOptions();renderSteps();renderSummary();
+(function atelierConfiguratorStudio(){
+ document.body.classList.remove('vc-mode');
+ const title=document.querySelector('.scene-label strong'),subtitle=document.querySelector('.scene-label small'),hint=document.querySelector('.scene-hint');
+ if(title)title.textContent='THE FITTING STUDIO';
+ if(subtitle)subtitle.textContent='NO. 01 — SAVILE ROW COLLECTION';
+ if(hint)hint.textContent='DRAG TO ROTATE · SCROLL TO ZOOM';
+ const walkButton=document.getElementById('walkBtn');if(walkButton)walkButton.hidden=true;
+ if(renderer&&scene&&avatar){
+  scene.background=new THREE.Color('#e9e3d8');scene.fog=null;
+  scene.children.forEach(o=>{if(o!==avatar&&!o.isLight)o.visible=false});
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:'#e8e0d2',roughness:.94}));floor.rotation.x=-Math.PI/2;floor.position.y=-.075;floor.receiveShadow=true;scene.add(floor);
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(18,9),new THREE.MeshStandardMaterial({color:'#eee9df',roughness:.98}));wall.position.set(0,3.5,-2.7);scene.add(wall);
+  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.08,.13,96),new THREE.MeshStandardMaterial({color:'#d8cbb7',roughness:.48,metalness:.08}));plinth.position.set(0,-.005,0);plinth.receiveShadow=true;plinth.castShadow=true;scene.add(plinth);
+  const trim=new THREE.Mesh(new THREE.TorusGeometry(1.035,.012,8,96),new THREE.MeshStandardMaterial({color:'#b99a68',metalness:.65,roughness:.3}));trim.rotation.x=Math.PI/2;trim.position.y=.064;scene.add(trim);
+  avatar.position.set(0,0,0);avatar.rotation.set(0,0,0);stationView=true;orbitAngle=0;cameraDistance=4.55;camera.position.set(0,1.65,4.55);camera.lookAt(0,1.08,0);
+ }
+})();
 </script></body></html>
